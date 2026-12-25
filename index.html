@@ -6474,6 +6474,85 @@
     flex-direction: column;
   }
   .sched-popup.show { display: flex; animation: calcIn 0.22s cubic-bezier(0.22,1,0.36,1); }
+
+  /* [추가] 왼쪽 위 이름을 눌러 여는 메뉴 — 일정 팝업과 같은 생김새, 반대쪽에 붙는다 */
+  .nav-menu {
+    display: none;
+    position: fixed; left: 14px; top: 68px;
+    width: min(290px, calc(100vw - 28px));
+    background-color: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-md);
+    z-index: 200; overflow: hidden;
+    flex-direction: column;
+  }
+  .nav-menu.show { display: flex; animation: calcIn 0.22s cubic-bezier(0.22,1,0.36,1); }
+  .nvm-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 11px 14px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #fff; font-size: 14px; font-weight: 800;
+  }
+  .nvm-head button { background: none; border: none; color: #fff; cursor: pointer; display: flex; padding: 2px; }
+  .nvm-body { padding: 10px 12px 12px; max-height: 70vh; overflow-y: auto; }
+  .nvm-sec {
+    font-size: 10.5px; font-weight: 800; color: var(--gray-500);
+    letter-spacing: .04em; margin: 8px 2px 6px;
+  }
+  .nvm-body > .nvm-sec:first-child { margin-top: 2px; }
+
+  /* 모드는 토글이 아니라 두 칸 중 고르기 — 지금 어느 쪽인지 한눈에 보이게 */
+  .nvm-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .nvm-mode {
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+    padding: 11px 6px; border-radius: var(--r-sm);
+    border: 1.5px solid var(--card-border); background: var(--card);
+    color: var(--gray-500); font-size: 12.5px; font-weight: 700;
+    font-family: inherit; cursor: pointer; transition: all .15s;
+  }
+  .nvm-mode .ic { width: 18px; height: 18px; }
+  .nvm-mode:hover { border-color: var(--primary); color: var(--primary); }
+  .nvm-mode.on {
+    border-color: var(--primary); background: var(--primary-light); color: var(--primary);
+    box-shadow: inset 0 0 0 1px var(--primary);
+  }
+
+  .nvm-cats { display: flex; flex-wrap: wrap; gap: 5px; }
+  .nvm-cat {
+    padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    border: 1px solid var(--card-border); background: var(--card); color: var(--gray-500);
+    font-family: inherit; cursor: pointer; transition: all .15s;
+  }
+  .nvm-cat:hover { border-color: var(--primary); color: var(--primary); }
+  .nvm-cat.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+  .nvm-row {
+    display: flex; align-items: center; gap: 10px; width: 100%;
+    padding: 10px 10px; border-radius: var(--r-sm);
+    border: none; background: none; color: var(--text);
+    font-family: inherit; font-size: 13px; text-align: left; cursor: pointer;
+    transition: background .15s;
+  }
+  .nvm-row:hover { background: var(--gray-100); }
+  .nvm-row > .ic { width: 17px; height: 17px; flex-shrink: 0; color: var(--primary); }
+  .nvm-row span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .nvm-row b { font-weight: 700; }
+  .nvm-row i {
+    font-style: normal; font-size: 11px; color: var(--gray-500);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .nvm-dot { flex: 0 0 auto !important; width: 7px; height: 7px; border-radius: 50%; background: var(--gray-400); }
+  .nvm-dot.ok { background: var(--success); }
+  .nvm-dot.busy { background: #F59E0B; }
+  .nvm-dot.off { background: var(--danger); }
+  .nvm-foot {
+    margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--card-border);
+    font-size: 10.5px; color: var(--gray-400); text-align: center;
+  }
+  .nav-logo.on { opacity: .75; }
+  body.dark .nav-menu { background-color: var(--navy-3); }
+  body.dark .nvm-row:hover { background: rgba(255,255,255,0.06); }
   .schp-head {
     display: flex; align-items: center; justify-content: space-between;
     padding: 11px 14px;
@@ -7793,7 +7872,7 @@
     </button>
     <!-- [수정] 폰에서는 'Note' 를 뗀다. 제목이 줄어들지 않아 머리줄이 화면보다 넓어졌고(419px 고정),
          그만큼 옆으로 밀려 시계가 잘렸다. '양진웅…' 으로 흐지부지 자르느니 짧은 이름을 쓴다. -->
-    <div class="nav-logo" onclick="goHomeAndSync()" title="홈으로 이동하며 지금 동기화">양진웅<span class="logo-rest">&nbsp;Note</span><span class="sync-dot" id="sync-dot" title="동기화 상태"></span></div>
+    <div class="nav-logo" onclick="toggleNavMenu()" title="메뉴 — 모드 바꾸기 · 홈 · 동기화">양진웅<span class="logo-rest">&nbsp;Note</span><span class="sync-dot" id="sync-dot" title="동기화 상태"></span></div>
     <div class="nav-tabs">
       <button class="nav-tab" data-tab="practice" onclick="goPage('home')"><svg class="ic" viewBox="0 0 24 24"><use href="#ic-book"/></svg>문제</button>
       <button class="nav-tab" data-tab="review" onclick="goPage('review')"><svg class="ic" viewBox="0 0 24 24"><use href="#ic-layers"/></svg>복습</button>
@@ -8499,6 +8578,18 @@
   </div>
   <div class="schp-body" id="sched-body"></div>
   <button class="schp-manage" onclick="toggleSchedPopup(); toggleCalendar();">시험일정에서 관리하기</button>
+</div>
+
+<!-- [추가] 왼쪽 위 이름을 눌러 여는 메뉴 —
+     머리줄에는 자리가 없고(폰에서는 넘치기까지 했다), 모드·자격증·동기화는 갈 곳이
+     마땅치 않아 여기 모은다. 모드는 토글이 아니라 두 칸 중 고르기라 지금 어느 쪽인지
+     눌러 보지 않아도 보인다. -->
+<div class="nav-menu" id="nav-menu">
+  <div class="nvm-head">
+    <span>양진웅 Note</span>
+    <button onclick="toggleNavMenu()" aria-label="닫기" title="닫기"><svg class="ic" viewBox="0 0 24 24"><use href="#ic-x"/></svg></button>
+  </div>
+  <div class="nvm-body" id="nav-menu-body"></div>
 </div>
 
 <!-- 계산기 팝업 (분수 정확 계산) -->
@@ -22173,6 +22264,7 @@ document.addEventListener('keydown', function(e) {
     return;
   }
   const steps = [
+    ['nav-menu', 'show', () => typeof closeNavMenu === 'function' && closeNavMenu()],
     ['sched-popup', 'show', () => typeof toggleSchedPopup === 'function' && toggleSchedPopup()],
     ['calc-popup', 'show', () => typeof toggleCalc === 'function' && toggleCalc()],
     ['admin-panel', 'show', () => typeof closeAdmin === 'function' && closeAdmin()],
@@ -22822,6 +22914,8 @@ function restorePageState(name) {
 
 // 열려 있는 팝업이 있으면 닫고 true 반환
 function closeTopOverlay() {
+  const navm = document.getElementById('nav-menu');
+  if (navm && navm.classList.contains('show')) { closeNavMenu(); return true; }
   const admin = document.getElementById('admin-panel');
   if (admin && admin.classList.contains('show')) { closeAdmin(); return true; }
   const calMemo = document.getElementById('cal-memo-popup');
@@ -25157,6 +25251,93 @@ function goHomeAndSync() {
   } catch (_) {}
 }
 
+// ── 왼쪽 위 이름을 눌러 여는 메뉴 ────────────────────────────────────
+// [추가] 예전에는 이름을 누르면 곧바로 '홈 + 동기화' 였다. 되돌릴 수 없는 데다
+//        머리줄에는 더 넣을 자리가 없어(폰에서는 넘치기까지 했다) 갈 곳 없던
+//        모드·자격증·동기화를 여기 모은다. 홈+동기화는 메뉴 맨 위에 그대로 있다.
+function toggleNavMenu() {
+  const p = document.getElementById('nav-menu');
+  if (!p) return;
+  const open = p.classList.toggle('show');
+  document.querySelector('.nav-logo')?.classList.toggle('on', open);
+  if (open) paintNavMenu();
+}
+function closeNavMenu() {
+  const p = document.getElementById('nav-menu');
+  if (p && p.classList.contains('show')) toggleNavMenu();
+}
+// 메뉴를 먼저 닫고 움직인다 (화면이 바뀐 뒤에 메뉴가 떠 있으면 어색하다)
+function navMenuDo(fn) { closeNavMenu(); setTimeout(fn, 0); }
+function navMenuMode(m) {
+  if (getAppMode() === m) { closeNavMenu(); return; }   // 같은 모드를 또 누르면 그냥 닫는다
+  navMenuDo(() => setAppMode(m));
+}
+function navMenuCat(i) {
+  const list = peCats();
+  const c = list[i];
+  if (!c) { closeNavMenu(); return; }
+  navMenuDo(() => { setPeCat(c); showToast(c); });
+}
+
+function paintNavMenu() {
+  const box = document.getElementById('nav-menu-body');
+  if (!box) return;
+  const m = getAppMode();
+
+  // 동기화 상태는 머리줄의 점이 이미 알고 있다 — 같은 값을 글로 풀어 준다
+  const d = document.getElementById('sync-dot');
+  const st = !d ? 'ok' : d.classList.contains('off') ? 'off'
+           : d.classList.contains('busy') ? 'busy' : 'ok';
+  const stTxt = st === 'off' ? '오프라인 — 이 기기에만 저장됩니다'
+              : st === 'busy' ? '동기화 중…' : '서버와 맞춰져 있어요';
+
+  let cats = [], curCat = '';
+  if (m === 'pe') { try { cats = peCats(); curCat = getPeCat(); } catch (_) {} }
+
+  let last = null;
+  try { const v = getPeLast(); if (v) last = getPeTopic(v.id); } catch (_) {}
+
+  const row = (icon, title, sub, call, extra) =>
+    `<button class="nvm-row" onclick="${call}">
+       <svg class="ic" viewBox="0 0 24 24"><use href="#${icon}"/></svg>
+       <span><b>${title}</b>${sub ? `<i>${sub}</i>` : ''}</span>${extra || ''}
+     </button>`;
+
+  box.innerHTML = `
+    <div class="nvm-sec">공부 모드</div>
+    <div class="nvm-modes">
+      <button class="nvm-mode${m === 'exam' ? ' on' : ''}" onclick="navMenuMode('exam')">
+        <svg class="ic" viewBox="0 0 24 24"><use href="#ic-book"/></svg>문제풀이</button>
+      <button class="nvm-mode${m === 'pe' ? ' on' : ''}" onclick="navMenuMode('pe')">
+        <svg class="ic" viewBox="0 0 24 24"><use href="#ic-file"/></svg>기술사</button>
+    </div>
+
+    ${m === 'pe' && cats.length > 1 ? `
+      <div class="nvm-sec">자격증</div>
+      <div class="nvm-cats">${cats.map((c, i) =>
+        `<button class="nvm-cat${c === curCat ? ' on' : ''}" onclick="navMenuCat(${i})">${escHtml(c)}</button>`
+      ).join('')}</div>` : ''}
+
+    <div class="nvm-sec">바로 가기</div>
+    ${row('ic-refresh', '홈으로 · 지금 동기화', escHtml(stTxt), 'navMenuDo(goHomeAndSync)',
+          `<span class="nvm-dot ${st}"></span>`)}
+    ${last ? row('ic-arrow-left', '보던 문제로',
+          escHtml(String(last.no ?? '') + '. ' + (last.title || '')), 'navMenuDo(peBackToLast)') : ''}
+    ${m === 'exam' ? row('ic-folder', '자격증 목록',
+          '', "navMenuDo(function(){ selectedCategory = null; goPage('home'); })") : ''}
+    ${row('ic-sliders', '설정', '', "navMenuDo(function(){ goPage('settings'); })")}
+
+    <div class="nvm-foot">지금 버전 ${escHtml(APP_VERSION)}</div>`;
+}
+
+// 바깥을 누르면 닫기
+document.addEventListener('click', (e) => {
+  const p = document.getElementById('nav-menu');
+  if (!p || !p.classList.contains('show')) return;
+  if (e.target.closest && e.target.closest('.nav-menu, .nav-logo')) return;
+  closeNavMenu();
+});
+
 // [추가] 앱이 배경으로 넘어가거나 닫힐 때 마지막 자리를 확실히 남긴다
 //        (휴대폰이 앱을 메모리에서 정리해도 다시 열면 그 자리로 복귀)
 ['pagehide', 'blur'].forEach(ev => window.addEventListener(ev, () => {
@@ -25325,6 +25506,12 @@ applyRenderFlags();
 //   k: 'new'(새 기능) · 'fix'(고침) · 'chg'(바뀜)
 // ══════════════════════════════════════════════════════════════════════
 const PATCH_NOTES = [
+  { v: '261226-0713', at: '2026-12-26', items: [
+    { k: 'new', t: '왼쪽 위 <b>이름을 누르면 메뉴</b>가 열립니다. 예전처럼 곧바로 홈으로 가는 대신, 메뉴 맨 위의 <b>홈으로 · 지금 동기화</b> 를 누르면 됩니다' },
+    { k: 'chg', t: '<b>공부 모드</b>를 메뉴에서 <b>두 칸 중 골라서</b> 바꿉니다. 눌러 보기 전엔 어느 쪽인지 모르던 걸 없앴어요' },
+    { k: 'new', t: '기술사 자격증이 둘 이상이면 메뉴에서 <b>바로 갈아탈 수 있습니다</b>' },
+    { k: 'new', t: '메뉴에 <b>보던 문제로</b> · <b>자격증 목록</b> · <b>설정</b> · <b>지금 동기화 상태</b> · <b>지금 버전</b> 이 함께 있습니다' },
+  ]},
   { v: '261226-0625', at: '2026-12-26', items: [
     { k: 'fix', t: '폰에서 화면이 <b>옆으로 밀리고 오른쪽 시계가 잘리던</b> 것을 고쳤습니다. 머리줄이 화면 폭과 상관없이 419px 로 버티고 있었어요' },
     { k: 'chg', t: '폰에서는 제목이 <b>양진웅</b> 으로, 날짜는 <b>연도를 뺀</b> 12/26(토) 로 나옵니다 (큰 화면은 그대로예요)' },
@@ -26072,7 +26259,7 @@ function closePatchNotes() {
 // ── 앱 버전 ──
 // 폰이 옛 파일을 캐시해 두고 있는지 바로 확인할 수 있도록 화면에 표시한다.
 // (설정 맨 아래 · 개발자 도구 콘솔에도 찍힘)
-const APP_VERSION = '261226-0625';
+const APP_VERSION = '261226-0713';
 console.log('%c양진웅 Note 버전 ' + APP_VERSION, 'font-weight:bold');
 
 // PWA 서비스워커 등록
