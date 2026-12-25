@@ -1316,12 +1316,6 @@
   }
 
   /* ── 공부 모드 ──────────────────────────────────────────────── */
-  .mode-toggle {
-    background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.26);
-    color: #fff; font: inherit; font-size: 12px; font-weight: 800;
-    padding: 6px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap;
-  }
-  .mode-toggle:hover { background: rgba(255,255,255,.28); }
   /* 기술사 모드에서는 문제풀이식 탭을 감춘다 (데이터는 그대로 있다) */
   body.mode-pe .nav-tab[data-tab="practice"],
   body.mode-pe .nav-tab[data-tab="review"],
@@ -1367,7 +1361,6 @@
     .pe-timer-m .pt-num { display: none; }
     .pe-timer-m .pt-btn ~ .pt-btn { display: none; }
     .nav-right { gap: 6px; }
-    .mode-toggle { padding: 5px 9px; font-size: 11px; }
     .pt-btn { width: 27px; height: 27px; }
   }
   .pt-btn {
@@ -7884,10 +7877,10 @@
       <div class="pe-timer" id="pe-timer"></div>
     </div>
     <div class="nav-right">
-      <!-- [추가] 공부 방식 바꾸기 — 문제풀이식(객관식·필답형) ↔ 서브노트식(기술사) -->
+      <!-- [수정] 공부 모드 뱃지는 뺐다 — 왼쪽 위 이름을 눌러 여는 메뉴에서 고른다.
+           토글이라 눌러 보기 전엔 어느 쪽인지 모호했고, 머리줄 53px 를 쓰고 있었다. -->
       <!-- 폰에서는 위쪽 탭이 통째로 숨으므로 타이머 자리를 여기에도 둔다 (CSS 가 한쪽만 보여 준다) -->
       <div class="pe-timer pe-timer-m" id="pe-timer-m"></div>
-      <button id="mode-toggle" class="mode-toggle" onclick="toggleAppMode()" title="공부 모드 바꾸기"></button>
       <button id="dark-toggle" onclick="toggleDarkMode()" title="다크모드 전환"><svg class="ic" viewBox="0 0 24 24"><use href="#ic-moon"/></svg></button>
       <button class="nav-reset" onclick="goPage('settings')" title="설정"><svg class="ic" viewBox="0 0 24 24"><use href="#ic-sliders"/></svg></button>
       <button id="nav-clock" onclick="toggleSchedPopup()" title="일정까지 남은 시간" aria-label="일정까지 남은 시간"></button>
@@ -23683,11 +23676,6 @@ function applyAppMode() {
   const m = getAppMode();
   document.body.classList.toggle('mode-pe', m === 'pe');
   try { renderPeBackBar(); } catch (_) {}
-  const btn = document.getElementById('mode-toggle');
-  if (btn) {
-    btn.textContent = m === 'pe' ? '기술사' : '문제풀이';
-    btn.title = m === 'pe' ? '문제풀이로 바꾸기' : '기술사로 바꾸기';
-  }
 }
 
 function setAppMode(m) {
@@ -23697,6 +23685,7 @@ function setAppMode(m) {
   goPage(m === 'pe' ? 'pe-home' : 'dashboard');
   showToast(m === 'pe' ? '기술사 모드' : '문제풀이 모드');
 }
+// 머리줄 뱃지는 없앴지만 (메뉴에서 고른다) 모드를 뒤집는 길은 남겨 둔다
 function toggleAppMode() { setAppMode(getAppMode() === 'pe' ? 'exam' : 'pe'); }
 
 // 모드마다 '홈'이 다르다 (로고를 눌렀을 때 가는 곳)
@@ -25506,6 +25495,10 @@ applyRenderFlags();
 //   k: 'new'(새 기능) · 'fix'(고침) · 'chg'(바뀜)
 // ══════════════════════════════════════════════════════════════════════
 const PATCH_NOTES = [
+  { v: '261226-0721', at: '2026-12-26', items: [
+    { k: 'chg', t: '머리줄의 <b>기술사 / 문제풀이 뱃지를 뺐습니다</b>. 모드는 <b>왼쪽 위 이름을 눌러</b> 고릅니다' },
+    { k: 'fix', t: '그 덕에 머리줄이 53px 가벼워져서, <b>폴더블 커버 화면(280px)에서도</b> 옆으로 밀리지 않습니다' },
+  ]},
   { v: '261226-0713', at: '2026-12-26', items: [
     { k: 'new', t: '왼쪽 위 <b>이름을 누르면 메뉴</b>가 열립니다. 예전처럼 곧바로 홈으로 가는 대신, 메뉴 맨 위의 <b>홈으로 · 지금 동기화</b> 를 누르면 됩니다' },
     { k: 'chg', t: '<b>공부 모드</b>를 메뉴에서 <b>두 칸 중 골라서</b> 바꿉니다. 눌러 보기 전엔 어느 쪽인지 모르던 걸 없앴어요' },
@@ -26259,7 +26252,7 @@ function closePatchNotes() {
 // ── 앱 버전 ──
 // 폰이 옛 파일을 캐시해 두고 있는지 바로 확인할 수 있도록 화면에 표시한다.
 // (설정 맨 아래 · 개발자 도구 콘솔에도 찍힘)
-const APP_VERSION = '261226-0713';
+const APP_VERSION = '261226-0721';
 console.log('%c양진웅 Note 버전 ' + APP_VERSION, 'font-weight:bold');
 
 // PWA 서비스워커 등록
