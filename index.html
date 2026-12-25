@@ -4478,7 +4478,14 @@
     padding: 0 18px;
     height: 60px;
   }
-  .nav-logo { justify-self: start; gap: 0; white-space: nowrap; }
+  /* [수정] 가운데 칸을 1fr 로 뒀지만 1fr 은 내용보다 작아지지 않아 제목이 버텼고,
+     그래서 머리줄이 화면 폭과 상관없이 419px 로 고정돼 가로 스크롤이 생겼다.
+     min-width:0 으로 줄어들 수 있게 열어 두고, 그래도 모자라면 … 으로 자른다. */
+  .nav-logo {
+    justify-self: start; gap: 0; white-space: nowrap;
+    min-width: 0; overflow: hidden; text-overflow: ellipsis;
+  }
+  .nav-logo .logo-rest { font-size: inherit; }   /* .nav-logo span 의 20px 를 물려받지 않게 */
   .nav-tabs { justify-self: center; display: flex; gap: 10px; }
   .nav-right {
     justify-self: end;
@@ -5063,7 +5070,10 @@
     body:not(.force-motion) .hero-lead { clip-path: none; }
   }
   /* ── 헤더 뒤로가기 (좌상단 · 좌하단 FAB와 겹치지 않음) ── */
-  .nav-inner { grid-template-columns: auto minmax(90px, 1fr) auto minmax(90px, 1fr); }
+  /* [수정] 양 옆 칸의 최소 90px 때문에 601~650px 구간(작은 태블릿·폰 가로·화면 분할)에서
+     가운데 탭이 들어갈 자리가 없어 머리줄이 화면보다 넓어졌다 → 최소를 0 으로 열어 둔다.
+     자리가 넉넉하면 1fr 끼리 똑같이 나눠 가지므로 탭은 그대로 가운데에 선다. */
+  .nav-inner { grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr); }
   .nav-back {
     justify-self: start;
     width: 34px; height: 34px;
@@ -5156,6 +5166,10 @@
     .nav-reset .ic { width: 15px; height: 15px; }
     #dark-toggle { width: 32px; height: 32px; }
     #nav-clock { font-size: 11px; }
+    /* [추가] 폰에서는 머리줄이 빠듯하다 → 연도와 'Note' 를 뗀다.
+       둘을 떼면 제목을 … 으로 자를 일이 없어진다 (360px 에서도 들어간다). */
+    .clock-yy { display: none; }
+    .nav-logo .logo-rest { display: none; }
   }
   /* ═══════════════════════════════════════════════════════════
      ✦ 가독성 수정 + 컬러 팔레트 개선
@@ -7777,7 +7791,9 @@
     <button class="nav-back" id="nav-back" onclick="history.back()" title="이전 화면으로 (뒤로가기)">
       <svg class="ic" viewBox="0 0 24 24"><use href="#ic-arrow-left"/></svg>
     </button>
-    <div class="nav-logo" onclick="goHomeAndSync()" title="홈으로 이동하며 지금 동기화">양진웅 Note<span class="sync-dot" id="sync-dot" title="동기화 상태"></span></div>
+    <!-- [수정] 폰에서는 'Note' 를 뗀다. 제목이 줄어들지 않아 머리줄이 화면보다 넓어졌고(419px 고정),
+         그만큼 옆으로 밀려 시계가 잘렸다. '양진웅…' 으로 흐지부지 자르느니 짧은 이름을 쓴다. -->
+    <div class="nav-logo" onclick="goHomeAndSync()" title="홈으로 이동하며 지금 동기화">양진웅<span class="logo-rest">&nbsp;Note</span><span class="sync-dot" id="sync-dot" title="동기화 상태"></span></div>
     <div class="nav-tabs">
       <button class="nav-tab" data-tab="practice" onclick="goPage('home')"><svg class="ic" viewBox="0 0 24 24"><use href="#ic-book"/></svg>문제</button>
       <button class="nav-tab" data-tab="review" onclick="goPage('review')"><svg class="ic" viewBox="0 0 24 24"><use href="#ic-layers"/></svg>복습</button>
@@ -22467,7 +22483,8 @@ function startClock() {
     const m = String(now.getMinutes()).padStart(2,'0');
     const el = document.getElementById('nav-clock');
     // [수정] 초는 빼고, 날짜 아래에 시:분을 가운데 정렬
-    if (el) el.innerHTML = `<span class="clock-date">${yy}/${mm}/${dd}(${day})</span><span class="clock-time">${h}:${m}</span>`;
+    // [수정] 연도를 따로 감싼다 — 폰에서는 CSS 가 이것만 감춘다 (머리줄 폭을 20px 쯤 번다)
+    if (el) el.innerHTML = `<span class="clock-date"><span class="clock-yy">${yy}/</span>${mm}/${dd}(${day})</span><span class="clock-time">${h}:${m}</span>`;
   }
   tick();
   setInterval(tick, 1000);
@@ -25308,6 +25325,11 @@ applyRenderFlags();
 //   k: 'new'(새 기능) · 'fix'(고침) · 'chg'(바뀜)
 // ══════════════════════════════════════════════════════════════════════
 const PATCH_NOTES = [
+  { v: '261226-0625', at: '2026-12-26', items: [
+    { k: 'fix', t: '폰에서 화면이 <b>옆으로 밀리고 오른쪽 시계가 잘리던</b> 것을 고쳤습니다. 머리줄이 화면 폭과 상관없이 419px 로 버티고 있었어요' },
+    { k: 'chg', t: '폰에서는 제목이 <b>양진웅</b> 으로, 날짜는 <b>연도를 뺀</b> 12/26(토) 로 나옵니다 (큰 화면은 그대로예요)' },
+    { k: 'fix', t: '작은 태블릿·화면 분할(가로 601~650px)에서도 위 탭이 넘치지 않습니다' },
+  ]},
   { v: '261022-0005', at: '2026-10-22', items: [
     { k: 'fix', t: '답 <b>중간의 빈 줄이 지워지지 않던</b> 것을 고쳤습니다. ①②③·※ 앞에 <b>저절로 끼워 넣던 빈 줄</b>이라, 지워도 다시 그릴 때 되살아나고 있었어요' },
     { k: 'new', t: '답 머리에 <b>빈 줄 정리</b>가 생겼습니다. 저절로 끼어 있던 빈 줄을 <b>한 번에</b> 걷어내요 (되돌리기 있음)' },
@@ -26050,7 +26072,7 @@ function closePatchNotes() {
 // ── 앱 버전 ──
 // 폰이 옛 파일을 캐시해 두고 있는지 바로 확인할 수 있도록 화면에 표시한다.
 // (설정 맨 아래 · 개발자 도구 콘솔에도 찍힘)
-const APP_VERSION = '261022-0005';
+const APP_VERSION = '261226-0625';
 console.log('%c양진웅 Note 버전 ' + APP_VERSION, 'font-weight:bold');
 
 // PWA 서비스워커 등록
