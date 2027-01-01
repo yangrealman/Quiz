@@ -11,7 +11,7 @@
 
 <!-- PWA 설정 : [수정] 아래쪽에 같은 태그가 한 벌 더 있어 서로 값이 달랐음(앱 이름 "연습장", 아이콘 경로 등) → 이쪽으로 통합 -->
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#4F46E5">
+<meta name="theme-color" content="#FFFFFF">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -7785,6 +7785,354 @@
   <!-- [수정] 위 head 로 통합, 중복 meta 제거 -->
   <link rel="preload" href="fonts/AppleSDGothicNeoR.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="fonts/AppleSDGothicNeoB.ttf" as="font" type="font/ttf" crossorigin>
+<!-- [추가] 시험지 디자인의 제목·지문 글꼴(명조). 못 받아도(오프라인) 기기 명조로 보인다 -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&display=swap" media="print" onload="this.media='all'">
+<style id="exam-skin">
+/* ══════════════════════════════════════════════════════════════
+   [추가] 시험지 디자인
+     흰 종이 · 검은 글씨 · 얇은 줄. 색은 채점(빨간 펜)에만 쓴다.
+     위쪽 스타일은 여러 번 덧쌓여 있어 하나씩 고치면 어디가 깨질지 알기 어려웠다
+     → 기능에 얽힌 규칙(자리·접기·움직임)은 그대로 두고 겉모습만 여기서 마지막에 덮는다.
+     이 <style> 덩어리를 통째로 지우면 예전 모습으로 돌아간다.
+   ══════════════════════════════════════════════════════════════ */
+:root, html body:not(.exam-off) {
+  --paper: #FFFFFF; --ink: #141414; --ink-2: #5E5E5E; --line: #D4D4D4; --wash: #F4F4F4;
+  --pen: #C8201E; --pen-wash: #FBEDEC; --on-primary: #FFFFFF;
+  --serif: 'Nanum Myeongjo', AppleMyungjo, Batang, serif;
+  --bg: var(--paper); --card: var(--paper); --card-border: var(--line);
+  --text: var(--ink); --text-sub: var(--ink-2);
+  --nav-bg: var(--paper); --nav-border: var(--ink);
+  --input-bg: var(--paper); --input-border: #8A8A8A;
+  --option-bg: var(--paper); --option-hover: var(--wash);
+  --gray-50: #FAFAFA; --gray-100: #F4F4F4; --gray-200: #E2E2E2; --gray-300: #BDBDBD;
+  --gray-400: #6B6B6B; --gray-500: #5E5E5E; --gray-600: #444444; --gray-700: #2B2B2B;
+  --gray-800: #1C1C1C; --gray-900: #141414;
+  --success: #141414; --success-light: #F4F4F4; --success-deep: #141414; --success-border: #141414;
+  --danger: var(--pen); --danger-light: var(--pen-wash); --danger-border: var(--pen);
+  --warning: #5E5E5E; --warning-light: #F4F4F4; --warning-border: #D4D4D4;
+  --mock: var(--ink); --mock-light: var(--wash); --mock-border: var(--line);
+  --shadow: none; --shadow-md: none; --lit-soft: transparent;
+  --tint-primary: var(--paper); --tint-primary-edge: var(--line);
+  --mst-0: #D4D4D4; --mst-1: #BDBDBD; --mst-2: #A0A0A0; --mst-3: #7A7A7A; --mst-4: #4A4A4A; --mst-5: #141414;
+}
+html body.dark:not(.exam-off) {
+  --paper: #151515; --ink: #ECEAE4; --ink-2: #AAA79F; --line: #3B3A37; --wash: #222120;
+  --pen: #FF7A6B; --pen-wash: #331D1A;
+  --input-border: #77746D;
+  --gray-50: #1B1B1A; --gray-100: #222120; --gray-200: #2E2D2B; --gray-300: #55534E;
+  --gray-400: #9D9A92; --gray-500: #AAA79F; --gray-600: #C6C3BA; --gray-700: #DAD7CF;
+  --gray-800: #E6E3DB; --gray-900: #ECEAE4;
+  --success: #ECEAE4; --success-light: #222120; --success-deep: #ECEAE4; --success-border: #ECEAE4;
+  --warning: #AAA79F; --warning-light: #222120; --warning-border: #3B3A37;
+  --navy-1: #151515; --navy-2: #151515; --navy-3: #1B1B1A; --navy-4: #222120; --navy-5: #3B3A37; --navy-6: #3B3A37;
+  --mst-0: #3B3A37; --mst-1: #55534E; --mst-2: #77746D; --mst-3: #98958D; --mst-4: #C6C3BA; --mst-5: #ECEAE4;
+}
+
+/* ── 덧칠 걷어 내기 : 그림자 · 둥근 모서리 · 번짐 ── */
+body *:not(.auth-gate):not(.pc-card-wrapper *), body *::before, body *::after {
+  box-shadow: none !important; text-shadow: none !important; border-radius: 0 !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+html body :is(.sync-dot, .nvm-dot, .spinner, .quiz-option.selected .opt-num):not(.sharp) { border-radius: 50% !important; }
+body::after { display: none !important; }   /* 종이 무늬 점 */
+body, body.dark { background: var(--paper) !important; color: var(--ink); }
+body::before, body.dark::before, .bglow-glow, .bglow-halo, .home-card::after, .dday-card::after, .resume-card::after,
+.mst-card::after, .mst-card::before, .round-card::after, .exam-item::before, .exam-item::after,
+.review-card::before, .review-card::after, .mst-track > i::after { display: none !important; }
+.exam-item, .review-card, .home-card, .dday-card, .resume-card, .mst-card, .stat-card, .stats-card, .round-card,
+.quiz-option, .quiz-question, .wrong-note-item, .star-item, .search-result-item, .mock-record-item, .qc-item,
+.btn, .btn-primary, .btn-secondary, .sja, .toast, .rt, .rt-panel, .set-card, .card, .explanation-box, .subj-answer-box,
+.mst-row-fill, .mst-track > i, .quiz-progress-fill, .qc-progress-fill, .quiz-progress-thumb, .mst-sl-thumb, .mst-sl-fill,
+.calc-popup, .cal-popup, .sched-popup, .nav-menu, .result-circle, .app-footer-line { background-image: none !important; }
+.exam-item, .review-card, .home-card, .mst-card, .rt, .quiz-option, .quiz-question { transform: none !important; }
+
+/* 채운 단추 위 글씨 — 어두운 화면에서는 단추가 밝아지므로 글씨가 어두워져야 읽힌다 */
+.btn-primary, .pe-sort.on, .pe-back-bar, .peh-range.on, .pe-mini.on, .scroll-top-btn, .al-btn.al-main,
+.calendar-cell.today, .memo-load-btn, .resume-quiz-fab, .home-quick-btn.primary, .mg-toggle.on, .sch-chip.on,
+.rt-size-btn.on, .rtp-start, .calc-key.eq, .sja-reveal.on, .nvm-cat.on, .rvp-start, .quiz-progress-tip,
+.quiz-option.selected .opt-num, #memo-tab-fullscreen-btn.active {
+  background: var(--primary) !important; color: var(--on-primary) !important; border-color: var(--primary) !important;
+}
+.sja-ok.on, .rt-check, #page-quick-check .qc-btn.qc-btn-correct.selected, .toast {
+  background: var(--ink) !important; color: var(--paper) !important; border-color: var(--ink) !important;
+}
+.btn-danger, .mg-btn.arm, .mq-submit.arm, .sja-no.on, #page-quick-check .qc-btn.qc-btn-wrong.selected, .calendar-dday {
+  background: var(--pen) !important; color: var(--paper) !important; border-color: var(--pen) !important;
+}
+body :is(.btn-primary, .rtp-start, .sja.on, .toast, .pe-sort.on) :is(span, .ic, small) { color: inherit !important; }
+.btn, .mg-toggle, .rt-size-btn, .sch-chip, .pe-sort, .peh-range, .sja, .round-btn { border: 1px solid var(--ink) !important; }
+.btn-secondary { background: var(--paper) !important; color: var(--ink) !important; }
+.btn:disabled { background: var(--paper) !important; color: var(--ink-2) !important; border-color: var(--line) !important; opacity: 1 !important; }
+:focus-visible { outline: 2px solid var(--ink) !important; outline-offset: 2px; }
+
+/* ── 머리줄 · 아래 탭 ── */
+nav, body.dark nav { background: var(--paper) !important; border-bottom: 1px solid var(--ink) !important; }
+nav .nav-logo, nav .nav-logo span { color: var(--ink) !important; font-family: var(--serif); font-weight: 800; letter-spacing: 0; }
+nav .nav-logo { font-size: 19px; }
+nav .nav-logo .logo-rest { font-size: inherit; }
+nav :is(.nav-back, #dark-toggle, .nav-reset, #nav-clock, .pe-timer, .pe-timer button, .nav-tab) {
+  background: none !important; border-color: transparent !important; color: var(--ink) !important; }
+nav :is(.nav-back, #dark-toggle, .nav-reset) { border: 0 !important; }
+nav .ic { filter: none !important; }
+nav .nav-tab { font-weight: 400; }
+nav .nav-tab.active { font-weight: 700; }
+nav .nav-tab::after { background: var(--ink) !important; }
+.nav-mobile-tabs, body.dark .nav-mobile-tabs { background: var(--paper) !important; border-top: 1px solid var(--ink) !important; }
+.nav-mobile-tabs button { background: none !important; color: var(--ink-2) !important; }
+.nav-mobile-tabs button .ic { filter: none !important; }
+.nav-mobile-tabs button span { font-size: 12px; }
+.nav-mobile-tabs button.active { color: var(--ink) !important; font-weight: 700; }
+
+/* ── 제목 : 명조 + 굵은 밑줄 ── */
+.section-header { border-bottom: 3px solid var(--ink) !important; padding: 0 0 8px !important; margin-bottom: 0 !important; align-items: flex-end !important; }
+.section-label, .page-title, .set-title {
+  font-family: var(--serif) !important; font-weight: 800 !important; font-size: 30px !important; line-height: 1.25 !important;
+  letter-spacing: 0 !important; color: var(--ink) !important; text-transform: none; }
+.section-label .ic, .page-title .ic { display: none !important; }
+.mg-toggle:not(.on) { background: none !important; border: 0 !important; padding: 10px 0 !important; color: var(--ink-2) !important;
+  font-size: 14px !important; font-weight: 400 !important; text-decoration: underline; text-underline-offset: 4px; }
+.set-head { border-bottom: 3px solid var(--ink); padding-bottom: 8px; margin-bottom: 0 !important; }
+
+/* ── 자격증 목록 ── */
+.exam-list { gap: 0 !important; display: block !important; }
+.exam-sec { border-bottom: 1px solid var(--line); padding: 16px 0; }
+.exam-item, body.dark .exam-item { background: none !important; border: 0 !important; padding: 0 !important; margin: 0 !important; min-height: 48px; }
+.exam-icon { display: none !important; }
+.exam-name { font-size: 20px !important; font-weight: 700 !important; color: var(--ink) !important; }
+.exam-meta { font-size: 14px !important; color: var(--ink-2) !important; }
+.exam-badge { background: none !important; border: 0 !important; padding: 0 !important; color: var(--ink) !important; font-size: 15px !important; font-weight: 400 !important; }
+.exam-badge b { font-weight: 700; } .exam-badge.some b, .exam-badge.badge-done { color: var(--pen) !important; }
+.exam-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--ink); margin-top: 12px; }
+.exam-strip button { min-height: 84px; padding: 6px 2px; border: 0; border-left: 1px solid var(--line); background: none; color: var(--ink); font-family: inherit; cursor: pointer; overflow: hidden; }
+.exam-strip button:first-child { border-left: 0; }
+.exam-strip button:active, .exam-strip button:hover { background: var(--wash); }
+.exam-strip small { display: block; font-size: 13px; color: var(--ink-2); }
+.exam-strip b { display: block; font-family: var(--serif); font-weight: 800; font-size: 19px; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.exam-strip .done { color: var(--pen); }
+
+/* ── 회차 고르기 ── */
+.rt-grid { border-top: 1px solid var(--ink); gap: 0 !important; margin-top: 4px; }
+.rt { background: var(--paper) !important; border: 0 !important; border-right: 1px solid var(--line) !important; border-bottom: 1px solid var(--line) !important; }
+.rt-bottom { font-family: var(--serif); font-weight: 800 !important; color: var(--ink) !important; }
+.rt-top { color: var(--ink-2) !important; }
+.rt.open, .rt.on, .rt[aria-expanded="true"] { background: var(--wash) !important; }
+.rt-panel { border: 1px solid var(--ink) !important; background: var(--paper) !important; }
+.rtp-title { font-family: var(--serif); font-size: 20px !important; }
+.rtp-mst-pct, .mst-row-pct { color: var(--ink) !important; font-family: var(--serif); font-weight: 800 !important; }
+.round-btn { background: var(--paper) !important; color: var(--ink) !important; }
+.back-btn { background: none !important; border: 0 !important; color: var(--ink-2) !important; padding-left: 0 !important; }
+
+/* ── 홈 ── */
+.dday-card { border: 0 !important; border-bottom: 3px solid var(--ink) !important; background: none !important; padding: 8px 0 10px !important; margin-bottom: 0 !important; align-items: flex-end !important; }
+.dday-card > div:first-child { order: 2; text-align: right; }
+.dday-label { font-size: 14px !important; font-weight: 400 !important; color: var(--ink) !important; }
+.dday-label .ic, .dday-empty .ic, .rc-emoji { display: none !important; }
+.dday-num { font-family: var(--serif); font-weight: 800 !important; font-size: 50px !important; line-height: 1 !important; color: var(--pen) !important; letter-spacing: 0 !important; }
+.dday-date { text-align: left !important; font-size: 14px !important; color: var(--ink-2) !important; }
+.dday-empty { border: 1px dashed var(--ink-2) !important; background: none !important; color: var(--ink) !important; }
+.resume-card, body.dark .resume-card { border: 0 !important; border-bottom: 1px solid var(--line) !important; background: none !important; padding: 14px 0 !important; }
+.rc-title { color: var(--ink) !important; font-size: 17px !important; font-weight: 700 !important; }
+.rc-sub { color: var(--ink-2) !important; font-size: 14px !important; }
+.mst-card { border: 0 !important; background: none !important; padding: 12px 0 0 !important; }
+.mst-title { font-size: 18px !important; font-weight: 700 !important; color: var(--ink) !important; } .mst-title .ic { display: none; }
+.mst-mode { background: none !important; border: 0 !important; color: var(--ink-2) !important; font-size: 13px !important; font-weight: 400 !important; }
+.mst-avg-num { font-family: var(--serif); font-weight: 800 !important; font-size: 44px !important; color: var(--ink) !important; letter-spacing: 0 !important; }
+.mst-track { display: none !important; }
+.mst-dist { background: var(--paper) !important; border: 1px solid var(--ink); height: 13px !important; }
+.mst-dist-label { color: var(--ink-2) !important; }
+.mst-legend { color: var(--ink-2) !important; } .mst-dot { border: 1px solid var(--ink-2); }
+.mst-rounds { border-top: 1px solid var(--line) !important; }
+.mst-row { border-bottom: 1px solid var(--line) !important; background: none !important; min-height: 42px; }
+.mst-row-track { background: var(--line) !important; height: 3px !important; } .mst-row-fill { height: 3px !important; }
+.qlinks-card { border: 0 !important; border-top: 1px solid var(--ink) !important; background: none !important; padding: 10px 0 !important; }
+.qlinks-card :is(.ql, .qlink, button, a) { background: none !important; }
+
+/* ── 복습 : 차례처럼 점선으로 잇는다 ── */
+.review-choices { display: block !important; }
+.review-card, body.dark .review-card { background: none !important; border: 0 !important; border-bottom: 1px solid var(--line) !important; padding: 0 !important; margin: 0 !important; min-height: 62px; gap: 0 !important; }
+.review-card-icon, .review-card-arrow { display: none !important; }
+.review-card-body { display: flex; align-items: baseline; gap: 10px; }
+.review-card-title { font-size: 18px !important; font-weight: 500 !important; color: var(--ink) !important; flex: none; }
+.review-card-sub { flex: 1; margin: 0 !important; display: flex; align-items: baseline; gap: 10px; }
+.review-card-sub::before { content: ''; flex: 1; border-bottom: 1px dotted var(--ink-2); }
+.review-card-sub b { font-family: var(--serif); font-weight: 800; font-size: 20px; line-height: 1; color: var(--ink); }
+.review-card.key-wrong { min-height: 84px; }
+.review-card.key-wrong .review-card-title { font-size: 24px !important; font-weight: 700 !important; }
+.review-card.key-wrong .review-card-sub b { font-size: 34px; color: var(--pen); }
+
+/* ── 문제 풀기 ── */
+:is(#page-quiz, #page-wrong-quiz, #page-star-quiz, #page-flag-quiz, #page-calc-quiz, #page-mock-quiz, #page-mock-wrong-quiz) > .container { display: flex; flex-direction: column; }
+:is(#page-quiz, #page-wrong-quiz, #page-star-quiz, #page-flag-quiz, #page-calc-quiz, #page-mock-quiz, #page-mock-wrong-quiz) > .container > * { min-width: 0; max-width: 100%; flex: none; }
+.page > .container > .back-btn { align-self: flex-start; }
+.quiz-header { display: contents !important; }
+.quiz-header > .quiz-where { display: flex !important; align-items: stretch !important; gap: 0 !important; border: 1px solid var(--ink); max-width: none !important; margin: 0 0 4px; min-height: 36px; }
+.quiz-header > .quiz-where > * { display: flex; align-items: center; justify-content: center; background: none !important; color: var(--ink) !important; border: 0 !important; padding: 0 12px !important; font-size: 14px !important; font-weight: 400 !important; margin: 0 !important; }
+.quiz-header > .quiz-where > * + * { border-left: 1px solid var(--ink) !important; }
+.quiz-header > .quiz-where > .quiz-where-t { flex: 1; display: block; line-height: 34px; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.quiz-header > .quiz-where > .quiz-num { font-weight: 700 !important; min-width: 74px; white-space: nowrap; }
+.quiz-header > div:not(.quiz-where) { order: 5; justify-content: flex-end; border-top: 1px solid var(--line); margin-top: 14px; min-height: 48px; }
+.quiz-header .star-widget { margin-right: auto; }
+.quiz-header > div:not(.quiz-where) > #mq-progress-txt { order: -1; margin-right: auto; }
+.imgq-bar { order: 5; justify-content: flex-start !important; margin: 0 !important; }
+.qmemo, .dupbox { order: 6; }
+.quiz-nav { order: 7; display: grid !important; grid-template-columns: 1fr 2fr; gap: 10px; }
+.quiz-nav .btn { min-height: 50px; justify-content: center; width: 100%; }
+.quiz-nav ~ * { order: 8; }
+.star-pip { color: var(--gray-300) !important; } .star-pip.on, .star-pip.active, .star-pip.filled { color: var(--ink) !important; }
+.quiz-act, .flag-btn, .imgq, .qmemo-send, .scrub-arrow { background: none !important; border-color: transparent !important; color: var(--ink-2) !important; opacity: 1 !important; }
+.flag-btn.on, .flag-btn.active { color: var(--pen) !important; }
+.quiz-progress-bar { background: var(--line) !important; height: 3px !important; }
+.quiz-progress-fill { background: var(--ink) !important; }
+.quiz-progress-thumb { background: var(--ink) !important; border: 0 !important; width: 13px !important; height: 13px !important; }
+.quiz-question, body.dark .quiz-question { background: none !important; border: 0 !important; padding: 10px 0 6px !important; margin: 0 !important; font-family: var(--serif); font-weight: 700 !important; font-size: 21px !important; line-height: 1.6 !important; color: var(--ink) !important; word-break: keep-all; }
+.quiz-options { border-top: 1px solid var(--ink); gap: 0 !important; margin-top: 8px; }
+.quiz-option, body.dark .quiz-option { background: none !important; border: 0 !important; border-bottom: 1px solid var(--line) !important; margin: 0 !important; padding: 12px 64px 12px 2px !important; min-height: 52px; color: var(--ink) !important; font-size: 17px !important; position: relative; opacity: 1 !important; animation: none !important; }
+.quiz-option .opt-num { background: none !important; color: var(--ink) !important; font-size: 21px !important; width: 28px !important; height: 28px !important; border: 0 !important; }
+.quiz-option.selected { font-weight: 700 !important; background: var(--wash) !important; }
+.quiz-option.selected .opt-num { background: var(--primary) !important; color: var(--on-primary) !important; }
+.quiz-option.correct { font-weight: 700 !important; }
+/* 빨간 펜 채점 — 정답은 동그라미, 내가 고른 오답은 빗금. 글자도 같이 적어 색만으로 구분하지 않는다 */
+.quiz-option.correct::before, .quiz-option.wrong::before { content: '' !important; display: block !important; position: absolute; left: -3px; top: 50%; width: 38px; height: 38px; margin-top: -19px; background: var(--pen) !important; opacity: 1 !important;
+  -webkit-mask: var(--pm) center / contain no-repeat; mask: var(--pm) center / contain no-repeat; pointer-events: none; transform: none !important; }
+.quiz-option.correct::before { --pm: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 38' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M22 4C10 2 3 10 4 20c1 10 11 15 20 13 9-2 13-11 10-19C31 7 25 4 17 6'/%3E%3C/svg%3E"); }
+.quiz-option.wrong::before { --pm: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 38' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M31 6C22 15 14 24 7 32'/%3E%3C/svg%3E"); }
+.quiz-option.correct::after, .quiz-option.wrong::after { -webkit-mask: none !important; mask: none !important; background: none !important; width: auto !important; height: auto !important; position: absolute; right: 2px; left: auto; top: 50%; transform: translateY(-50%) !important; color: var(--pen); font-size: 14px; font-weight: 700; }
+.quiz-option.correct::after { content: '정답' !important; } .quiz-option.wrong::after { content: '내 답' !important; }
+.explanation-box, body.dark .explanation-box, .subj-answer-box, body.dark .subj-answer-box { background: none !important; border: 0 !important; padding: 14px 0 4px !important; color: var(--ink) !important; }
+.explanation-title, .subj-answer-title { color: var(--pen) !important; font-weight: 700; } .explanation-title .ic, .subj-answer-title .ic { display: none; }
+.explanation-text, .subj-answer-text, .subj-answer-box * { color: var(--ink); }
+.subj-answer-box .subj-answer-title { color: var(--pen) !important; }
+.sja { background: var(--paper); color: var(--ink); }
+.subj-type-badge { background: none !important; color: var(--ink-2) !important; border: 0 !important; padding-left: 0 !important; }
+#wq-source *, #sq-source *, #fq-source *, #cq-source *, #mq-source *, #mwq-source * { background: none !important; color: var(--ink-2) !important; padding-left: 0 !important; border: 0 !important; font-weight: 400 !important; }
+#wq-source .ic, #sq-source .ic, #fq-source .ic, #cq-source .ic, #mq-source .ic, #mwq-source .ic { display: none; }
+.calc-fab, #calc-fab { background: var(--paper) !important; border: 1px solid var(--ink) !important; color: var(--ink) !important; }
+.qg-cell { background: var(--paper) !important; border: 1px solid var(--line) !important; color: var(--ink) !important; }
+.qg-cell.ok { background: var(--wash) !important; }
+.qg-cell.no { border-color: var(--pen) !important; color: var(--pen) !important; }
+.qg-cell.cur, .qg-cell.now, .qg-cell.current { outline: 2px solid var(--ink); outline-offset: -1px; }
+
+/* ── 목록(오답 · 별표 · 검색 …) ── */
+.wrong-note-item, .star-item, .search-result-item, .mock-record-item, .qc-item, .pe-item { border: 0 !important; border-bottom: 1px solid var(--line) !important; background: none !important; padding-left: 0 !important; padding-right: 0 !important; margin: 0 !important; }
+.exam-strip button, .review-card, .exam-item { -webkit-tap-highlight-color: var(--wash); }
+
+/* ── 설정 : 칸에 빨간 펜 체크 ── */
+.set-group { margin-top: 24px !important; }
+.set-group-label { font-size: 15px !important; font-weight: 700 !important; color: var(--ink) !important; padding: 0 0 6px !important; margin: 0 !important; border-bottom: 1px solid var(--ink); }
+.set-card { border: 0 !important; background: none !important; }
+.set-row { padding-left: 0 !important; padding-right: 0 !important; border: 0 !important; border-bottom: 1px solid var(--line) !important; background: none !important; }
+.set-row-title { font-weight: 400 !important; font-size: 16px !important; color: var(--ink) !important; }
+.set-row-desc { color: var(--ink-2) !important; }
+.set-switch, body.dark .set-switch, .set-switch.on, body.dark .set-switch.on { width: 26px !important; height: 26px !important; min-width: 26px; background: none !important; border: 1.5px solid var(--ink) !important; position: relative; overflow: visible !important; }
+.set-switch::after { content: ''; position: absolute; inset: -11px; }
+.set-switch span { display: none !important; }
+.set-switch.on::before { content: ''; position: absolute; left: -2px; top: -9px; width: 34px; height: 34px; background: var(--pen);
+  --pm: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 16l7 8L26 4'/%3E%3C/svg%3E");
+  -webkit-mask: var(--pm) center / contain no-repeat; mask: var(--pm) center / contain no-repeat; }
+.set-more { background: none !important; border: 0 !important; border-bottom: 1px solid var(--line) !important; color: var(--ink) !important; }
+.seg-control { background: none !important; border: 1px solid var(--ink) !important; padding: 0 !important; gap: 0 !important; }
+.seg-btn { background: none !important; color: var(--ink) !important; }
+.seg-btn.active { background: var(--ink) !important; color: var(--paper) !important; }
+.theme-sw { width: 32px !important; height: 32px !important; border: 3px solid var(--paper) !important; }
+.theme-sw.active { outline: 2px solid var(--ink); } .theme-sw.active::after { display: none; }
+
+/* ── 뜨는 창 ── */
+.calc-popup, .cal-popup, .sched-popup, .nav-menu, .rpick, .modal, .rvp { background: var(--paper) !important; border: 1px solid var(--ink) !important; }
+.calc-header, .cal-popup-header, .schp-head, .nvm-head { background: var(--ink) !important; color: var(--paper) !important; }
+:is(.calc-header, .cal-popup-header, .schp-head, .nvm-head) * { color: var(--paper) !important; }
+.mock-header { background: none !important; color: var(--ink) !important; border: 0 !important; border-bottom: 3px solid var(--ink) !important; padding-left: 0 !important; padding-right: 0 !important; }
+.mock-header * { color: var(--ink) !important; }
+.sheet-head { border-bottom: 3px solid var(--ink); padding: 0 0 10px; margin-bottom: 12px; }
+.sheet-head > div:first-child { font-family: var(--serif); font-size: 22px !important; }
+
+/* ── 답이 적힌 목록(결과 · 정답지 · 검색) : 바탕색 대신 글씨로 ── */
+.wrong-note-q, .search-result-q, .answer-sheet-question { background: none !important; color: var(--ink) !important; }
+.wn-option, .answer-sheet-option, .search-result-option { background: none !important; border: 0 !important; border-bottom: 1px solid var(--line) !important; padding: 9px 2px !important; margin: 0 !important; color: var(--ink) !important; min-height: 0 !important; height: auto !important; align-items: center !important; }
+.wrong-note-options, .answer-sheet-options, .search-result-options { display: block !important; }
+:is(.wn-option, .answer-sheet-option, .search-result-option).correct { color: var(--pen) !important; font-weight: 700 !important; }
+:is(.wn-option, .answer-sheet-option, .search-result-option).correct * { color: var(--pen) !important; }
+.wn-option.my-wrong { text-decoration: line-through; text-decoration-color: var(--pen); text-decoration-thickness: 2px; }
+:is(.wn-option, .search-result-option)::before { display: none !important; }
+.wn-explain, .answer-sheet-explain, .search-result-explain, .answer-sheet-subj-answer, .search-result-answer,
+body.dark :is(.wn-explain, .answer-sheet-explain, .search-result-explain, .answer-sheet-subj-answer, .search-result-answer) { background: none !important; border: 0 !important; padding: 10px 0 0 !important; color: var(--ink) !important; }
+:is(.wn-explain, .answer-sheet-explain, .search-result-explain) b { color: inherit !important; }
+.answer-sheet-item { background: none !important; border: 0 !important; border-bottom: 1px solid var(--ink) !important; padding: 18px 0 !important; margin: 0 !important; }
+.answer-sheet-q-num, .search-result-item :is(.search-result-badge, .search-result-source, .search-result-meta > span) { background: none !important; padding-left: 0 !important; color: var(--ink-2) !important; }
+.res-big { font-family: var(--serif); font-weight: 800 !important; color: var(--pen) !important; letter-spacing: 0 !important; }
+
+/* ── 기술사 : 초록·주황 대신 먹의 진하기 ── */
+.pe-lv.l1, .peh-seg.l1, .peh-legend i.l1 { background: var(--mst-2) !important; }
+.pe-lv.l2, .peh-seg.l2, .peh-legend i.l2, .peh-now-dot.on { background: var(--mst-5) !important; }
+.peh-sum .hot b { color: var(--pen) !important; }
+body :is(.peh-gc, .peh-cal-c) { background: var(--wash) !important; color: var(--ink-2) !important; }
+body :is(.peh-gc, .peh-cal-c).l1 { background: var(--gray-200) !important; color: var(--ink) !important; }
+body :is(.peh-gc, .peh-cal-c).l2 { background: var(--gray-300) !important; color: var(--ink) !important; }
+body :is(.peh-gc, .peh-cal-c).l3 { background: var(--mst-3) !important; color: var(--paper) !important; }
+body :is(.peh-gc, .peh-cal-c).l4 { background: var(--mst-5) !important; color: var(--paper) !important; }
+body :is(.peh-gc, .peh-cal-c).off { background: none !important; color: var(--ink-2) !important; }
+.pe-lv-btn.on { background: var(--ink) !important; border-color: var(--ink) !important; color: var(--paper) !important; }
+
+/* ── 바닥글 ── */
+.app-footer { background: none !important; border-top: 1px solid var(--line) !important; } .app-footer-line { display: none; }
+.app-footer-brand { font-family: var(--serif); } .app-footer-brand .ic { display: none; }
+
+/* ── 로그인 창 (위 규칙과 달리 변수 없이 값을 직접 적는다) ── */
+.auth-gate { background: #FFFFFF; } .auth-box { border: 0; border-top: 3px solid #141414; border-bottom: 1px solid #141414; }
+.auth-title { font-family: 'Nanum Myeongjo', AppleMyungjo, Batang, serif; font-size: 28px; color: #141414; }
+.auth-sub, .auth-skip { color: #5E5E5E; } .auth-in { border-color: #8A8A8A; } .auth-in:focus { outline-color: #141414; }
+.auth-btn { background: #141414; } .auth-btn:disabled { background: #7A7A7A; } .auth-err { color: #C8201E; }
+body.dark .auth-gate, body.dark .auth-box { background: #151515; } body.dark .auth-box { border-color: #ECEAE4; }
+body.dark .auth-title, body.dark .auth-in { color: #ECEAE4; } body.dark .auth-in { background: #151515; border-color: #77746D; }
+body.dark .auth-btn { background: #ECEAE4; color: #151515; } body.dark :is(.auth-sub, .auth-skip) { color: #AAA79F; }
+
+/* ── 앞 규칙이 더 세서 따로 누르는 것들 ── */
+html body nav #nav-clock :is(.clock-date, .clock-time) { color: var(--ink) !important; opacity: 1 !important; }
+html body #star-quiz-btn { background: var(--primary) !important; color: var(--on-primary) !important; }
+.calc-fab, #calc-fab { display: none !important; }   /* 지문 아래 도구 줄로 옮겼다 — 떠 있으면 '다음'을 가렸다 */
+.judge-dot, .judge-dot.judge-ok, .judge-dot.judge-no { background: none !important; border-color: transparent !important; }
+.judge-dot.judge-ok { color: var(--ink) !important; } .judge-dot.judge-no { color: var(--pen) !important; }
+html body .judge-dot::before { border-radius: 50% !important; }
+.judge-dot.on { border-color: currentColor !important; } .judge-dot.on::before { color: currentColor !important; }
+.section-header { margin-bottom: 14px !important; }
+.section-header + :is(.exam-list, .review-choices, .wrong-note-list) { margin-top: -14px; }
+.back-btn { margin-bottom: 6px !important; }
+.quiz-option .opt-num { font-weight: 400 !important; }
+.quiz-option.correct::after, .quiz-option.wrong::after { margin: 0 !important; bottom: auto !important; line-height: 1.4; }
+.quiz-option > span { align-self: center; }
+.set-card, .set-row { overflow: visible !important; }
+.quiz-nav { margin-top: 12px !important; }
+.quiz-progress-tip { z-index: 5; }
+/* 어두운 화면에 남아 있던 남색 걷어 내기 */
+html body.dark :is(.btn-secondary, .wn-tool-btn, .wn-sort, .calc-key:not(.eq), .hid-tabs, .memo-links, .form-textarea, .form-input, .subj-input) { background: var(--paper) !important; color: var(--ink) !important; border-color: var(--input-border) !important; }
+html body.dark .wn-tool-btn.danger { color: var(--pen) !important; }
+html body.dark .btn-secondary:disabled { color: var(--ink-2) !important; border-color: var(--line) !important; }
+html body .hid-tab.on { background: var(--ink) !important; color: var(--paper) !important; }
+html body.dark #edit-popup > div { background: var(--paper) !important; }
+html body .btn.btn-mock:not(.btn-secondary) { background: var(--primary) !important; color: var(--on-primary) !important; }
+html body .sch-row.main { background: var(--wash) !important; }
+html body.dark :is(.explanation-text, .subj-answer-text, .app-footer b) { color: var(--ink) !important; }
+html body.dark .app-footer p { color: var(--ink-2) !important; }
+.calendar-day-label { color: var(--ink-2) !important; } .calendar-day-label:first-child { color: var(--pen) !important; }
+.beta-tag { background: none !important; border: 0 !important; color: var(--ink-2) !important; padding: 0 !important; }
+.admin-box { background-image: none !important; }
+.ic, svg { filter: none !important; }
+/* 빠른 체크 종이 */
+html body #page-quick-check { background: var(--paper) !important; }
+html body :is(.qc-paper, .qc-paper-head) { background-color: var(--paper) !important; border-color: var(--ink) !important; }
+html body :is(.qc-paper, .qc-paper-head, .qc-item, .qc-item *) { color: var(--ink) !important; }
+html body :is(.qc-paper-meta, .qc-paper-guide, .qc-counter, .qc-item-num) { color: var(--ink-2) !important; }
+html body #page-quick-check .qc-btn:not(.selected) { background: var(--paper) !important; border-color: var(--input-border) !important; }
+html body #page-quick-check .qc-btn.selected * { color: var(--paper) !important; }
+body.dark .empty-state svg { color: var(--ink-2) !important; }
+html body :is(.mock-source-badge, .mock-wrong-badge) { background: none !important; border: 0 !important; padding-left: 0 !important; color: var(--ink-2) !important; }
+html body #page-quick-check#page-quick-check :is(.qc-paper, .qc-paper-head) { background: var(--paper) !important; }
+html body #page-quick-check#page-quick-check :is(.qc-paper, .qc-paper *) { color: var(--ink) !important; }
+html body #page-quick-check#page-quick-check :is(.qc-paper-meta, .qc-paper-meta *, .qc-paper-guide, .qc-counter, .qc-item-num) { color: var(--ink-2) !important; }
+html body #page-quick-check#page-quick-check .qc-btn.selected, html body #page-quick-check#page-quick-check .qc-btn.selected * { color: var(--paper) !important; }
+html body #mock-wrong-quiz-btn { color: var(--on-primary) !important; }
+html body #page-quick-check#page-quick-check .qc-item { background: none !important; border-color: var(--line) !important; }
+</style>
 </head>
 <body>
 
@@ -7929,6 +8277,8 @@
       <div class="quiz-where">
         <span class="quiz-where-t" id="quiz-round-badge"></span>
         <span class="quiz-q-num" id="quiz-q-num"></span>
+        <!-- [수정] 몇 번째인지는 시험지 머리 칸에 같이 둔다 (도구는 지문 아래로 내려갔다) -->
+        <button class="quiz-num quiz-num-btn" id="quiz-num" onclick="toggleQGrid()" title="문항 목록 열기"></button>
       </div>
       <div style="display:flex; align-items:center; gap:6px;">
         <span class="star-widget" id="quiz-star-widget">
@@ -7950,7 +8300,10 @@
         <button class="quiz-act" onclick="openEditPopup()" title="문제 수정" aria-label="문제 수정">
           <svg class="ic" viewBox="0 0 24 24"><use href="#ic-pencil"/></svg><span>수정</span>
         </button>
-        <button class="quiz-num quiz-num-btn" id="quiz-num" onclick="toggleQGrid()" title="문항 목록 열기"></button>
+        <!-- [수정] 떠 있던 계산기 단추를 도구 줄로 — '다음' 단추를 가렸다 -->
+        <button class="quiz-act calc-open" onclick="toggleCalc()" title="계산기 (분수 계산)" aria-label="계산기">
+          <svg class="ic" viewBox="0 0 24 24"><use href="#ic-calc"/></svg><span>계산기</span>
+        </button>
       </div>
     </div>
     <div class="qgrid" id="qgrid"></div>
@@ -8120,8 +8473,10 @@
     <button class="back-btn" onclick="goPage('wrong')"><svg class="ic" viewBox="0 0 24 24"><use href="#ic-arrow-left"/></svg>오답 노트로</button>
     <div class="quiz-header">
       <div class="quiz-where">
-        <span class="quiz-where-t">🔴 오답 집중 풀기</span>
+        <span class="quiz-where-t">오답 집중 풀기</span>
         <span class="quiz-q-num" id="wq-q-num"></span>
+        <!-- [수정] 몇 번째인지는 시험지 머리 칸에 같이 둔다 (도구는 지문 아래로 내려갔다) -->
+        <span class="quiz-num" id="wq-num"></span>
       </div>
       <div style="display:flex; align-items:center; gap:8px;">
         <span class="star-widget" id="wq-star-widget">
@@ -8138,7 +8493,10 @@
         <button class="quiz-act" onclick="openEditPopup('wq')" title="문제 수정" aria-label="문제 수정">
           <svg class="ic" viewBox="0 0 24 24"><use href="#ic-pencil"/></svg><span>수정</span>
         </button>
-        <span class="quiz-num" id="wq-num"></span>
+        <!-- [수정] 떠 있던 계산기 단추를 도구 줄로 — '다음' 단추를 가렸다 -->
+        <button class="quiz-act calc-open" onclick="toggleCalc()" title="계산기 (분수 계산)" aria-label="계산기">
+          <svg class="ic" viewBox="0 0 24 24"><use href="#ic-calc"/></svg><span>계산기</span>
+        </button>
       </div>
     </div>
     <div class="quiz-progress-bar">
@@ -8164,7 +8522,7 @@
   <div class="container">
     <div class="section-header">
       <div>
-        <div class="page-title" onclick="scrollToMarkedStar()" style="cursor:pointer" title="표시한 문제로 이동">★ 별표 문제</div>
+        <div class="page-title" onclick="scrollToMarkedStar()" style="cursor:pointer" title="표시한 문제로 이동">별표 문제</div>
         <div class="page-sub">별표 표시한 문제 모아보기</div>
       </div>
       <div style="display:flex; align-items:center; gap:6px;">
@@ -8185,8 +8543,10 @@
     <button class="back-btn" onclick="goPage('star')"><svg class="ic" viewBox="0 0 24 24"><use href="#ic-arrow-left"/></svg>별표 노트로</button>
     <div class="quiz-header">
       <div class="quiz-where">
-        <span class="quiz-where-t">★ 별표 집중 풀기</span>
+        <span class="quiz-where-t">별표 집중 풀기</span>
         <span class="quiz-q-num" id="sq-q-num"></span>
+        <!-- [수정] 몇 번째인지는 시험지 머리 칸에 같이 둔다 (도구는 지문 아래로 내려갔다) -->
+        <span class="quiz-num" id="sq-num"></span>
       </div>
       <div style="display:flex; align-items:center; gap:6px;">
         <span class="star-widget" id="sq-star-widget">
@@ -8203,7 +8563,10 @@
         <button class="quiz-act" onclick="openEditPopup('sq')" title="문제 수정" aria-label="문제 수정">
           <svg class="ic" viewBox="0 0 24 24"><use href="#ic-pencil"/></svg><span>수정</span>
         </button>
-        <span class="quiz-num" id="sq-num"></span>
+        <!-- [수정] 떠 있던 계산기 단추를 도구 줄로 — '다음' 단추를 가렸다 -->
+        <button class="quiz-act calc-open" onclick="toggleCalc()" title="계산기 (분수 계산)" aria-label="계산기">
+          <svg class="ic" viewBox="0 0 24 24"><use href="#ic-calc"/></svg><span>계산기</span>
+        </button>
       </div>
     </div>
     <div class="quiz-scrub-row judge-row">
@@ -8237,7 +8600,7 @@
   <div class="container">
     <div class="section-header">
       <div>
-        <div class="page-title">✔ 체크한 문제</div>
+        <div class="page-title">체크한 문제</div>
         <div class="page-sub">체크 표시한 문제를 모아 복습하세요</div>
       </div>
       <div style="display:flex; align-items:center; gap:6px;">
@@ -8259,8 +8622,10 @@
     <button class="back-btn" onclick="goPage('flag')"><svg class="ic" viewBox="0 0 24 24"><use href="#ic-arrow-left"/></svg>체크 목록으로</button>
     <div class="quiz-header">
       <div class="quiz-where">
-        <span class="quiz-where-t">✔ 체크 집중 풀기</span>
+        <span class="quiz-where-t">체크 집중 풀기</span>
         <span class="quiz-q-num" id="fq-q-num"></span>
+        <!-- [수정] 몇 번째인지는 시험지 머리 칸에 같이 둔다 (도구는 지문 아래로 내려갔다) -->
+        <span class="quiz-num" id="fq-num"></span>
       </div>
       <div style="display:flex; align-items:center; gap:6px;">
         <span class="star-widget" id="fq-star-widget">
@@ -8277,7 +8642,10 @@
         <button class="quiz-act" onclick="openEditPopup('fq')" title="문제 수정" aria-label="문제 수정">
           <svg class="ic" viewBox="0 0 24 24"><use href="#ic-pencil"/></svg><span>수정</span>
         </button>
-        <span class="quiz-num" id="fq-num"></span>
+        <!-- [수정] 떠 있던 계산기 단추를 도구 줄로 — '다음' 단추를 가렸다 -->
+        <button class="quiz-act calc-open" onclick="toggleCalc()" title="계산기 (분수 계산)" aria-label="계산기">
+          <svg class="ic" viewBox="0 0 24 24"><use href="#ic-calc"/></svg><span>계산기</span>
+        </button>
       </div>
     </div>
     <div class="quiz-scrub-row judge-row">
@@ -8312,7 +8680,7 @@
   <div class="container">
     <div class="section-header">
       <div>
-        <div class="page-title">🙈 숨긴 문제</div>
+        <div class="page-title">숨긴 문제</div>
         <div class="page-sub">안 나오게 해 둔 문제 · 언제든 되살릴 수 있어요</div>
       </div>
       <button class="mg-btn danger" id="hidden-clear-btn" onclick="askUnhideAll(this)" title="전체 되살리기 · 두 번 누르면 되살아납니다" style="display:none">X</button>
@@ -8330,7 +8698,7 @@
   <div class="container">
     <div class="section-header">
       <div>
-        <div class="page-title">📘 기술사 서브노트</div>
+        <div class="page-title">기술사 서브노트</div>
         <div class="page-sub" id="pe-sub">문제 · 답 · 기출</div>
       </div>
       <span style="display:flex; gap:6px; flex-shrink:0;">
@@ -8448,7 +8816,7 @@
   <div class="container">
     <div class="section-header">
       <div>
-        <div class="page-title">🧮 계산문제</div>
+        <div class="page-title">계산문제</div>
         <div class="page-sub">해설·답에 계산식(=)이 있는 문제</div>
       </div>
       <button class="btn btn-primary" id="calc-quiz-btn" onclick="startCalcQuiz()" style="display:none; white-space:nowrap">계산문제 풀기</button>
@@ -8465,8 +8833,10 @@
     <button class="back-btn" onclick="goPage('calc')"><svg class="ic" viewBox="0 0 24 24"><use href="#ic-arrow-left"/></svg>계산문제 목록으로</button>
     <div class="quiz-header">
       <div class="quiz-where">
-        <span class="quiz-where-t">🧮 계산문제 집중 풀기</span>
+        <span class="quiz-where-t">계산문제 집중 풀기</span>
         <span class="quiz-q-num" id="cq-q-num"></span>
+        <!-- [수정] 몇 번째인지는 시험지 머리 칸에 같이 둔다 (도구는 지문 아래로 내려갔다) -->
+        <span class="quiz-num" id="cq-num"></span>
       </div>
       <div style="display:flex; align-items:center; gap:6px;">
         <span class="star-widget" id="cq-star-widget">
@@ -8483,7 +8853,10 @@
         <button class="quiz-act" onclick="openEditPopup('cq')" title="문제 수정" aria-label="문제 수정">
           <svg class="ic" viewBox="0 0 24 24"><use href="#ic-pencil"/></svg><span>수정</span>
         </button>
-        <span class="quiz-num" id="cq-num"></span>
+        <!-- [수정] 떠 있던 계산기 단추를 도구 줄로 — '다음' 단추를 가렸다 -->
+        <button class="quiz-act calc-open" onclick="toggleCalc()" title="계산기 (분수 계산)" aria-label="계산기">
+          <svg class="ic" viewBox="0 0 24 24"><use href="#ic-calc"/></svg><span>계산기</span>
+        </button>
       </div>
     </div>
     <div class="quiz-scrub-row judge-row">
@@ -8516,7 +8889,7 @@
 <div id="page-answer-sheet" class="page">
   <div class="container">
     <button class="back-btn" id="answer-sheet-back-btn"><svg class="ic" viewBox="0 0 24 24"><use href="#ic-arrow-left"/></svg>돌아가기</button>
-    <div style="background-color:var(--success); background-image:linear-gradient(135deg,var(--success),#047857); border-radius:var(--radius); padding:16px 20px; margin-bottom:20px; color:#fff;">
+    <div class="sheet-head">
       <div style="font-size:16px; font-weight:800;" id="answer-sheet-title">정답지</div>
       <div style="font-size:12px; opacity:0.85; margin-top:2px;" id="answer-sheet-sub"></div>
     </div>
@@ -8528,7 +8901,7 @@
 <div id="page-quick-check" class="page">
   <div class="container">
     <button class="back-btn" onclick="exitQuickCheck()"><svg class="ic" viewBox="0 0 24 24"><use href="#ic-arrow-left"/></svg>돌아가기</button>
-    <div style="background-color:var(--nav-g2); background-image:linear-gradient(135deg,var(--nav-g1),var(--nav-g2)); border-radius:var(--radius); padding:16px 20px; margin-bottom:16px; color:#fff;">
+    <div class="sheet-head">
       <div style="font-size:16px; font-weight:800;" id="qc-title">문제만 보기</div>
       <div style="font-size:12px; opacity:0.85; margin-top:2px;" id="qc-sub">문제를 읽고 알면 ✅, 모르면 ❌ 체크하세요</div>
     </div>
@@ -8566,7 +8939,7 @@
 <!-- 일정까지 남은 시간 (시계 클릭) -->
 <div class="sched-popup" id="sched-popup">
   <div class="schp-head">
-    <span>⏳ 일정까지</span>
+    <span>일정까지</span>
     <button onclick="toggleSchedPopup()" aria-label="닫기" title="닫기"><svg class="ic" viewBox="0 0 24 24"><use href="#ic-x"/></svg></button>
   </div>
   <div class="schp-body" id="sched-body"></div>
@@ -8588,7 +8961,7 @@
 <!-- 계산기 팝업 (분수 정확 계산) -->
 <div class="calc-popup" id="calc-popup">
   <div class="calc-header">
-    <span>🧮 계산기</span>
+    <span>계산기</span>
     <button aria-label="계산기 닫기" title="닫기" onclick="toggleCalc()" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;"><svg class="ic" viewBox="0 0 24 24"><use href="#ic-x"/></svg></button>
   </div>
   <div class="calc-body">
@@ -8645,7 +9018,6 @@
   <div class="container">
     <div class="set-head">
       <h2 class="set-title">설정</h2>
-      <p class="set-sub">화면과 기능을 원하는 대로 맞춰보세요</p>
     </div>
 
     <!-- 화면 -->
@@ -8656,7 +9028,6 @@
         <div class="set-row set-row-block">
           <div class="set-row-main">
             <div class="set-row-title">테마 색상</div>
-            <div class="set-row-desc">앱 전체의 포인트 색을 바꿉니다</div>
           </div>
           <div class="theme-swatches" id="theme-swatches"></div>
         </div>
@@ -8664,7 +9035,6 @@
         <div class="set-row">
           <div class="set-row-main">
             <div class="set-row-title">다크 모드</div>
-            <div class="set-row-desc">어두운 배경으로 전환합니다</div>
           </div>
           <button class="set-switch" id="sw-dark" aria-label="다크 모드" title="다크 모드" onclick="toggleDarkFromSettings()" role="switch"><span></span></button>
         </div>
@@ -8979,7 +9349,7 @@
 <div id="page-memo-tab" class="page">
   <div class="container memo-fs-hide" style="padding-top:12px;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
-      <div class="page-title" style="margin-bottom:0;">📒 메모장</div>
+      <div class="page-title" style="margin-bottom:0;">메모장</div>
       <div class="font-size-bar">
         <span style="font-size:12px;color:var(--gray-500);">글자 크기</span>
         <button onclick="changeMemoTabFontSize(-1)" style="background:var(--gray-100);border:1px solid var(--gray-200);border-radius:6px;padding:3px 10px;cursor:pointer;font-size:14px;font-weight:700;color:var(--gray-700);">A-</button>
@@ -9036,7 +9406,7 @@
       <!-- 아래 칸: 자유 메모 (줄 암기장을 쓸 때는 자리를 비켜 준다 — 칸이 좁으면 외우기 힘들다) -->
       <div class="memo-tab-pane memo-fs-hide" id="memo-pane-free">
         <div class="memo-tab-label">
-          <span>🗒 자유 메모</span>
+          <span>자유 메모</span>
           <button onclick="document.getElementById('memo-tab-bottom').value=''" style="background:none;border:1px solid var(--gray-300);border-radius:6px;padding:2px 10px;font-size:11px;cursor:pointer;color:var(--gray-600);">지우기</button>
         </div>
         <textarea class="memo-tab-textarea" id="memo-tab-bottom" spellcheck="false" placeholder="자유롭게 타이핑하세요..."></textarea>
@@ -9148,6 +9518,8 @@
       <div class="quiz-where">
         <span class="quiz-where-t" id="mq-title">모의고사</span>
         <span class="quiz-q-num" id="mq-q-num"></span>
+        <!-- [수정] 몇 번째인지는 시험지 머리 칸에 같이 둔다 (도구는 지문 아래로 내려갔다) -->
+        <span class="quiz-num" id="mq-num"></span>
       </div>
       <div style="display:flex; align-items:center; gap:8px;">
         <button class="flag-btn" id="mq-flag-btn" onclick="toggleFlagMQ()" title="체크 표시">
@@ -9163,7 +9535,10 @@
           <svg class="ic" viewBox="0 0 24 24"><use href="#ic-pencil"/></svg><span>수정</span>
         </button>
         <span class="quiz-where-t" id="mq-progress-txt"></span>
-        <span class="quiz-num" id="mq-num"></span>
+        <!-- [수정] 떠 있던 계산기 단추를 도구 줄로 — '다음' 단추를 가렸다 -->
+        <button class="quiz-act calc-open" onclick="toggleCalc()" title="계산기 (분수 계산)" aria-label="계산기">
+          <svg class="ic" viewBox="0 0 24 24"><use href="#ic-calc"/></svg><span>계산기</span>
+        </button>
       </div>
     </div>
     <div class="quiz-scrub-row judge-row">
@@ -9232,6 +9607,8 @@
       <div class="quiz-where">
         <span class="quiz-where-t" id="mwq-sub"></span>
         <span class="quiz-q-num" id="mwq-q-num"></span>
+        <!-- [수정] 몇 번째인지는 시험지 머리 칸에 같이 둔다 (도구는 지문 아래로 내려갔다) -->
+        <span class="quiz-num" id="mwq-num"></span>
       </div>
       <div style="display:flex; align-items:center; gap:8px;">
         <span class="star-widget" id="mwq-star-widget">
@@ -9250,7 +9627,10 @@
         <button class="quiz-act" onclick="openEditPopup('mwq')" title="문제 수정" aria-label="문제 수정">
           <svg class="ic" viewBox="0 0 24 24"><use href="#ic-pencil"/></svg><span>수정</span>
         </button>
-        <span class="quiz-num" id="mwq-num"></span>
+        <!-- [수정] 떠 있던 계산기 단추를 도구 줄로 — '다음' 단추를 가렸다 -->
+        <button class="quiz-act calc-open" onclick="toggleCalc()" title="계산기 (분수 계산)" aria-label="계산기">
+          <svg class="ic" viewBox="0 0 24 24"><use href="#ic-calc"/></svg><span>계산기</span>
+        </button>
       </div>
     </div>
     <div class="quiz-scrub-row judge-row">
@@ -11355,20 +11735,47 @@ function renderStats() {
   // 통계 카드 제거 - 사용하지 않음
 }
 
+// [추가] 자격증 아래 네 칸 — 최근에 푼 회차부터, 모자라면 목록 순서대로 채운다.
+//        누르면 회차 목록으로 들어가 그 칸이 열린다.
+function examStripHTML(cat, names, progress) {
+  if (!names.length) return '';
+  const at = r => (progress[cat + '_' + r] || {}).at || 0;
+  const pick = names.slice().sort((a, b) => at(b) - at(a)).slice(0, 4);
+  return `<div class="exam-strip">${names.filter(r => pick.includes(r)).map(r => {
+    const nm = splitRoundName(r);
+    const hidden = getHidden(), ans = (progress[cat + '_' + r] || {}).answered || {};
+    let n = 0, done = 0;
+    getRound(cat, r).forEach((q, oi) => {
+      if (hidden[_flagKeyOf(cat, r, q)]) return;
+      n++;
+      if (oi in ans) done++;
+    });
+    const st = n && done >= n ? '<small class="done">완료</small>' : `<small>${done ? Math.round(done / n * 100) + '%' : '안 풂'}</small>`;
+    const isNo = /^\d{1,3}$/.test(nm.bottom);
+    return `<button onclick="openRoundFromStrip('${escArg(cat)}','${escArg(r)}')" title="${escHtml(r)}회차">
+      <small>${nm.top ? escHtml(nm.top) + (/^\d{4}$/.test(nm.top) ? '년' : '') : '&nbsp;'}</small><b>${escHtml(nm.bottom || nm.top)}${isNo ? '회' : ''}</b>${st}</button>`;
+  }).join('')}</div>`;
+}
+function openRoundFromStrip(cat, round) {
+  selectCategory(cat);
+  const i = getRoundList(cat).indexOf(round);
+  if (i >= 0) toggleRoundTile(i);
+}
+
 function renderCategoryList() {
   const cats = getCategories();
   const main = document.getElementById('home-main');
 
   if (cats.length === 0) {
-    main.innerHTML = `<div class="section-header"><div class="section-label"><svg class="ic" viewBox="0 0 24 24"><use href="#ic-book"/></svg> 문제풀기</div></div><div class="empty-state"><div class="emoji"><svg class="ic ic-empty" viewBox="0 0 24 24"><use href="#ic-folder"/></svg></div><p>자격증을 아직 등록하지 않았어요.</p><button class="btn btn-primary empty-cta" onclick="openAdmin()">자격증 추가하기</button></div>`;
+    main.innerHTML = `<div class="section-header"><div class="section-label">문제풀기</div></div><div class="empty-state"><div class="emoji"><svg class="ic ic-empty" viewBox="0 0 24 24"><use href="#ic-folder"/></svg></div><p>자격증을 아직 등록하지 않았어요.</p><button class="btn btn-primary empty-cta" onclick="openAdmin()">자격증 추가하기</button></div>`;
     return;
   }
 
   const progress = getProgress();
   main.innerHTML = `
     <div class="section-header" style="display:flex; align-items:center; justify-content:space-between;">
-      <div class="section-label"><svg class="ic" viewBox="0 0 24 24"><use href="#ic-book"/></svg> 문제풀기</div>
-      <button class="mg-toggle${catReorderMode ? ' on' : ''}" onclick="toggleCatReorder()">${catReorderMode ? '✓ 완료' : '⚙ 관리'}</button>
+      <div class="section-label">문제풀기</div>
+      <button class="mg-toggle${catReorderMode ? ' on' : ''}" onclick="toggleCatReorder()">${catReorderMode ? '완료' : '관리'}</button>
     </div>
     <div class="exam-list">
       ${cats.map((cat, ci) => {
@@ -11394,7 +11801,7 @@ function renderCategoryList() {
         });
         const badge = rounds === 0 ? '' :
           doneRounds === rounds ? `<span class="exam-badge badge-done">완료</span>` :
-          `<span class="exam-badge badge-new">${doneRounds}/${rounds} 회차</span>`;
+          `<span class="exam-badge badge-new${doneRounds ? ' some' : ''}"><b>${doneRounds}</b> / ${rounds}회차</span>`;
         // 관리 중일 때 — 순서·이름·삭제를 한자리에
         const reorderCtrls = `
           <div class="cat-reorder-ctrls">
@@ -11403,16 +11810,21 @@ function renderCategoryList() {
             <button class="mg-btn" onclick="event.stopPropagation(); renameCatInline('${escArg(cat)}')" title="이름 바꾸기">이름</button>
             <button class="mg-btn danger" data-del="cat:${escHtml(cat)}" onclick="event.stopPropagation(); askDelete(this, 'cat', '${escArg(cat)}')" title="삭제">삭제</button>
           </div>`;
+        // [추가] 맨 위 자격증은 회차를 바로 펼쳐 둔다 — 늘 푸는 것까지 한 번 덜 누르게
+        const strip = (ci === 0 && !catReorderMode) ? examStripHTML(cat, roundNames, progress) : '';
         return `
+          <div class="exam-sec">
           <div class="exam-item ${catReorderMode ? 'reordering' : ''}" ${catReorderMode ? '' : `onclick="selectCategory('${escArg(cat)}')"`}>
             <div class="exam-item-left">
-              <div class="exam-icon">${catReorderMode ? '↕️' : '📋'}</div>
+              
               <div>
                 <div class="exam-name">${escHtml(cat)}</div>
                 <div class="exam-meta">${rounds}회차 · ${totalQ}문제</div>
               </div>
             </div>
             ${catReorderMode ? reorderCtrls : badge}
+          </div>
+          ${strip}
           </div>
         `;
       }).join('')}
@@ -11474,12 +11886,12 @@ function renderMasteryPanel() {
     b[i.v >= 90 ? 0 : i.v >= 70 ? 1 : i.v >= 50 ? 2 : i.v >= 21 ? 3 : i.v > 0 ? 4 : 5]++;
   });
   const seg = [
-    { c: '#16A34A', n: b[0], label: '완벽 90%+' },
-    { c: '#4ADE80', n: b[1], label: '거의 70–89%' },
-    { c: '#FBBF24', n: b[2], label: '절반 50–69%' },
-    { c: '#F87171', n: b[3], label: '부족 21–49%' },
-    { c: '#DC2626', n: b[4], label: '많이부족 1–20%' },
-    { c: '#CBD5E1', n: b[5], label: byAcc ? '아직 안 풂' : '아직 0%' }
+    { c: 'var(--mst-5)', n: b[0], label: '완벽 90%+' },
+    { c: 'var(--mst-4)', n: b[1], label: '거의 70–89%' },
+    { c: 'var(--mst-3)', n: b[2], label: '절반 50–69%' },
+    { c: 'var(--mst-2)', n: b[3], label: '부족 21–49%' },
+    { c: 'var(--mst-1)', n: b[4], label: '많이부족 1–20%' },
+    { c: 'var(--paper)', n: b[5], label: byAcc ? '아직 안 풂' : '아직 0%' }
   ];
   const pctOf = x => (x / n * 100).toFixed(2);
 
@@ -12060,24 +12472,23 @@ function renderReview() {
 
   main.innerHTML = `
     <div class="section-header" style="display:flex; align-items:center; justify-content:space-between;">
-      <div class="section-label">🗂 복습</div>
-      <button class="mg-toggle${reviewReorderMode ? ' on' : ''}" onclick="toggleReviewReorder()">${reviewReorderMode ? '✓ 완료' : '⚙ 순서'}</button>
+      <div class="section-label">복습</div>
+      <button class="mg-toggle${reviewReorderMode ? ' on' : ''}" onclick="toggleReviewReorder()">${reviewReorderMode ? '완료' : '순서'}</button>
     </div>
     <div class="review-choices">
       ${cards.map((c, i) => {
         const n = c.count ? c.count() : 0;
-        const sub = c.desc + (n ? ` · ${n}개` : '');
         const ctrls = `
           <div class="cat-reorder-ctrls">
             <button class="cat-move-btn" ${i === 0 ? 'disabled' : ''} onclick="event.stopPropagation(); moveReviewCard(${i}, -1)" title="위로">▲</button>
             <button class="cat-move-btn" ${i === cards.length - 1 ? 'disabled' : ''} onclick="event.stopPropagation(); moveReviewCard(${i}, 1)" title="아래로">▼</button>
           </div>`;
         return `
-          <div class="review-card${reviewReorderMode ? ' reordering' : ''}" ${reviewReorderMode ? '' : `onclick="goPage('${c.page}')"`}>
+          <div class="review-card key-${c.key}${reviewReorderMode ? ' reordering' : ''}" ${reviewReorderMode ? '' : `onclick="goPage('${c.page}')"`}>
             <div class="review-card-icon" style="${c.style}"><svg class="ic ic-lg" viewBox="0 0 24 24"><use href="${c.icon}"/></svg></div>
             <div class="review-card-body">
               <div class="review-card-title">${escHtml(c.title)}</div>
-              <div class="review-card-sub">${escHtml(sub)}</div>
+              <div class="review-card-sub" title="${escHtml(c.desc)}"><b>${c.count ? n : '시작'}</b></div>
             </div>
             ${reviewReorderMode ? ctrls : '<div class="review-card-arrow"><svg class="ic" viewBox="0 0 24 24"><use href="#ic-chevron-right"/></svg></div>'}
           </div>`;
@@ -12148,13 +12559,15 @@ function splitRoundName(r) {
 // [수정] 같은 이름의 함수가 두 곳에 있어 앞의 것이 죽은 코드였음 → 하나로 통합
 // [수정] 3단계(빨강/노랑/초록)는 구간이 넓어 서로 비슷해 보였다 → 6단계로 세분화.
 //        극단(0%, 90%+)일수록 색이 진해지도록 초록·빨강 양쪽을 대칭으로 맞췄다.
+// [수정] 시험지 디자인 — 빨강·노랑·초록 대신 먹의 진하기로 보여 준다 (진할수록 잘 외운 것).
+//        빨강은 채점에만 쓴다.
 function mstColor(pct) {
-  if (pct <= 0) return '#CBD5E1';    // 아직 — 회색 (0%, 아예 안 건드림)
-  if (pct <= 20) return '#DC2626';   // 진한 빨강 — 많이 부족
-  if (pct <= 49) return '#F87171';   // 연한 빨강 — 부족
-  if (pct <= 69) return '#FBBF24';   // 호박색 — 절반
-  if (pct <= 89) return '#4ADE80';   // 연한 초록 — 거의 다 됨
-  return '#16A34A';                  // 진한 초록 — 완벽
+  if (pct <= 0) return 'var(--mst-0)';
+  if (pct <= 20) return 'var(--mst-1)';
+  if (pct <= 49) return 'var(--mst-2)';
+  if (pct <= 69) return 'var(--mst-3)';
+  if (pct <= 89) return 'var(--mst-4)';
+  return 'var(--mst-5)';
 }
 
 function _roundStats(cat, r, qs) {
@@ -12563,7 +12976,7 @@ function renderRoundList(cat) {
         <div class="section-label">${escHtml(cat)}</div>
         <div style="font-size:13px; color:var(--gray-400); margin-top:2px">${rounds.length}개 회차 · ${roundMgMode ? '관리 중' : '칸을 누르면 자세히 열려요'}</div>
       </div>
-      <button class="mg-toggle${roundMgMode ? ' on' : ''}" onclick="toggleRoundMg()">${roundMgMode ? '✓ 완료' : '⚙ 관리'}</button>
+      <button class="mg-toggle${roundMgMode ? ' on' : ''}" onclick="toggleRoundMg()">${roundMgMode ? '완료' : '관리'}</button>
     </div>
     ${roundMgMode
       ? roundManagePanel(cat, rounds)
@@ -12769,7 +13182,7 @@ function updateResumeFab() {
 }
 
 // [수정] 계산기는 상단바에 상시 노출하지 않고, 실제로 계산이 필요한 문제풀이 화면에서만 띄운다
-const CALC_FAB_PAGES = ['quiz', 'wrong-quiz', 'star-quiz', 'mock-quiz', 'mock-wrong-quiz'];
+const CALC_FAB_PAGES = ['quiz', 'wrong-quiz', 'star-quiz', 'flag-quiz', 'calc-quiz', 'mock-quiz', 'mock-wrong-quiz'];
 function updateCalcFab() {
   const fab = document.getElementById('calc-fab');
   if (!fab) return;
@@ -12791,7 +13204,7 @@ function showAnswerSheet(cat, round) {
 
   const circleNums = ['①','②','③','④','⑤','⑥'];
 
-  document.getElementById('answer-sheet-title').textContent = `📋 ${cat} ${round}회차 정답지`;
+  document.getElementById('answer-sheet-title').textContent = `${cat} ${round}회차 정답지`;
   document.getElementById('answer-sheet-sub').textContent = `총 ${questions.length}문제 · 문제/정답/해설 전체 보기`;
   document.getElementById('answer-sheet-back-btn').onclick = () => goPage('home');
 
@@ -12834,7 +13247,7 @@ function startQuickCheck(cat, round) {
 
   qcState = { cat, round, questions, checks: {} };
 
-  document.getElementById('qc-title').textContent = `📄 ${cat} ${round}회차 · 문제만 보기`;
+  document.getElementById('qc-title').textContent = `${cat} ${round}회차 · 문제만 보기`;
   goPage('quick-check');
   renderQuickCheck();
 }
@@ -13595,8 +14008,7 @@ function showResult() {
               <div class="wrong-note-options">
                 ${q.options.map((opt, oi) => `
                   <div class="wn-option ${oi === q.correct ? 'correct' : (oi === myAns ? 'my-wrong' : '')}">
-                    <span>${circleNums[oi]||oi+1}</span> ${escHtml(opt)}
-                  </div>
+                    <span>${circleNums[oi]||oi+1}</span> ${escHtml(opt)}</div>
                 `).join('')}
               </div>
               ${q.explanation ? `<div class="wn-explain"${hlAttr(cat, round, q, 'e')}><svg class="ic" viewBox="0 0 24 24"><use href="#ic-bulb"/></svg> ${renderExp(q.explanation)}</div>` : ''}${expImgSlot(q)}
@@ -14875,7 +15287,7 @@ function toggleCalc() {
 document.addEventListener('click', (e) => {
   const p = document.getElementById('calc-popup');
   if (!p || !p.classList.contains('show')) return;
-  if (e.target.closest && e.target.closest('.calc-popup, #calc-fab')) return;
+  if (e.target.closest && e.target.closest('.calc-popup, #calc-fab, .calc-open')) return;
   toggleCalc();
 });
 
@@ -15402,7 +15814,7 @@ function renderWQ() {
   }
   const sourceEl = document.getElementById('wq-source');
   if (sourceEl && src) {
-    sourceEl.innerHTML = `<span class="wq-source-badge">🔴 ${src.cat} ${src.round}회차 Q${q.num || ''}</span>`;
+    sourceEl.innerHTML = `<span class="wq-source-badge">${src.cat} ${src.round}회차 Q${q.num || ''}</span>`;
   }
 
   document.getElementById('wq-question').textContent = q.question;
@@ -19726,8 +20138,7 @@ function showMockResult(correct, total, pct, timeUsed, questions, answered) {
               <div class="wrong-note-options">
                 ${q.options.map((opt, oi) => `
                   <div class="wn-option ${oi === q.correct ? 'correct' : (oi === myAns ? 'my-wrong' : '')}">
-                    <span>${circleNums[oi]||oi+1}</span> ${escHtml(opt)}
-                  </div>
+                    <span>${circleNums[oi]||oi+1}</span> ${escHtml(opt)}</div>
                 `).join('')}
               </div>
               ${q.explanation ? `<div class="wn-explain"${hlAttr(item.cat, item.round, q, 'e')}><svg class="ic" viewBox="0 0 24 24"><use href="#ic-bulb"/></svg> ${renderExp(q.explanation)}</div>` : ''}${expImgSlot(q)}
@@ -22351,10 +22762,9 @@ function _setDarkIcon(isDark) {
 function _syncThemeColorMeta() {
   const meta = document.querySelector('meta[name="theme-color"]');
   if (!meta) return;
-  if (document.body.classList.contains('dark')) { meta.setAttribute('content', '#16213E'); return; }
-  const s = (typeof getSettings === 'function') ? getSettings() : null;
-  const t = (s && typeof THEMES !== 'undefined' && THEMES[s.theme]) || null;
-  meta.setAttribute('content', t ? t.g1 : '#4F46E5');
+  if (document.body.classList.contains('dark')) { meta.setAttribute('content', '#151515'); return; }
+  // [수정] 머리줄이 테마색이 아니라 종이색이 되었다
+  meta.setAttribute('content', '#FFFFFF');
 }
 
 function toggleDarkMode() {
@@ -23080,6 +23490,8 @@ function countUp(el, to, suffix, dur) {
 // 설정: 테마 색 · 기능 토글 · 백업
 // ══════════════════════════════════════════════════════════════════════
 const THEMES = {
+  // [추가] 시험지 디자인의 기본색. 어두운 화면에서는 밝은 글자색으로 뒤집힌다(applyTheme)
+  ink:    { name: '먹색',   main: '#141414', deep: '#000000', light: '#F4F4F4', g1: '#141414', g2: '#141414', g3: '#141414' },
   indigo: { name: '인디고', main: '#4F46E5', deep: '#3730A3', light: '#EEF2FF', g1: '#5A52D5', g2: '#6D46C8', g3: '#7B4FD0' },
   blue:   { name: '블루',   main: '#2563EB', deep: '#1D4ED8', light: '#EFF6FF', g1: '#2E6BD6', g2: '#2E7FD6', g3: '#3B82F6' },
   teal:   { name: '틸',     main: '#0D9488', deep: '#0F766E', light: '#ECFDF9', g1: '#12897F', g2: '#0E9488', g3: '#14A89A' },
@@ -23090,7 +23502,7 @@ const THEMES = {
 };
 
 const DEFAULT_SETTINGS = {
-  theme: 'indigo',
+  theme: 'ink',            // [수정] 시험지 디자인으로 바꾸며 기본색을 인디고 → 먹색으로
   swipeNav: true,
   particles: true,
   reduceMotion: false,
@@ -23104,6 +23516,16 @@ const DEFAULT_SETTINGS = {
   calSize: 'md'            // 캘린더 크기 sm/md/lg
 };
 
+// [추가] 시험지 디자인으로 바뀐 뒤 처음 한 번만 포인트 색을 먹색으로 맞춘다.
+//        한 번 맞춘 뒤에는 설정에서 고른 색을 그대로 둔다.
+try {
+  if (localStorage.getItem('examSkinTheme') !== '1') {
+    const _raw = JSON.parse(localStorage.getItem('appSettings') || '{}') || {};
+    _raw.theme = 'ink';
+    localStorage.setItem('appSettings', JSON.stringify(_raw));
+    localStorage.setItem('examSkinTheme', '1');
+  }
+} catch (_) {}
 function getSettings() {
   try {
     return { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem('appSettings') || '{}') };
@@ -23165,9 +23587,11 @@ function _lighten(hex, amt) {
                             .toString(16).padStart(2, '0')).join('');
 }
 function applyTheme(key) {
-  const t = THEMES[key] || THEMES.indigo;
+  const t = THEMES[key] || THEMES.ink;
   const dark = document.body.classList.contains('dark');
-  const main = dark ? _lighten(t.main, 0.26) : t.main;
+  // [수정] 먹색은 조금 밝히는 것만으로는 어두운 배경에 묻힌다 → 아예 밝은 글자색을 쓴다
+  const inkDark = dark && t === THEMES.ink;
+  const main = inkDark ? '#ECEAE4' : dark ? _lighten(t.main, 0.26) : t.main;
   const g1 = dark ? _lighten(t.g1, 0.18) : t.g1;
   const g2 = dark ? _lighten(t.g2, 0.18) : t.g2;
   const g3 = dark ? _lighten(t.g3, 0.18) : t.g3;
@@ -23175,8 +23599,10 @@ function applyTheme(key) {
   const set = (el, k, v) => el.style.setProperty(k, v);
   [document.documentElement, document.body].forEach(el => {
     set(el, '--primary', main);
-    set(el, '--primary-dark', dark ? t.main : t.deep);
-    set(el, '--primary-light', t.light);
+    set(el, '--primary-dark', inkDark ? main : dark ? t.main : t.deep);
+    // [수정] 어두운 화면에서도 밝은 바탕색을 그대로 써서 고른 칸만 하얗게 떴다
+    set(el, '--primary-light', dark ? '#222120' : t.light);
+    set(el, '--on-primary', dark ? '#151515' : '#FFFFFF');   // [추가] 채운 단추 위 글씨색
     set(el, '--primary-rgb', main.replace('#','').match(/../g).map(h => parseInt(h,16)).join(','));
     set(el, '--nav-g1', g1);
     set(el, '--nav-g2', g2);
@@ -23451,7 +23877,7 @@ function renderSettings() {
   if (box) {
     box.innerHTML = Object.entries(THEMES).map(([k, t]) => `
       <button class="theme-sw ${s.theme === k ? 'active' : ''}"
-              style="background-color:${t.main}; background-image:linear-gradient(135deg, ${t.g1}, ${t.g3})"
+              style="background-color:${t.main}" aria-label="${t.name}"
               title="${t.name}" onclick="setTheme('${k}')"></button>
     `).join('');
   }
@@ -23740,7 +24166,7 @@ function renderPeHome() {
   if (!rows.length) {
     el.innerHTML = `
       <div class="section-header"><div>
-        <div class="page-title">📘 기술사</div>
+        <div class="page-title">기술사</div>
         <div class="page-sub">${escHtml(cat || '')}</div>
       </div></div>
       ${nowRow}
@@ -23787,7 +24213,7 @@ function renderPeHome() {
   el.innerHTML = `
     <div class="section-header">
       <div>
-        <div class="page-title">📘 기술사</div>
+        <div class="page-title">기술사</div>
         <div class="page-sub">${escHtml(cat || '')} · ${total}제</div>
       </div>
       <button class="btn btn-primary" onclick="goPage('pe')" style="white-space:nowrap">전체 목록</button>
@@ -25534,6 +25960,15 @@ applyRenderFlags();
 //   k: 'new'(새 기능) · 'fix'(고침) · 'chg'(바뀜)
 // ══════════════════════════════════════════════════════════════════════
 const PATCH_NOTES = [
+  { v: '270102-0204', at: '2027-01-02', items: [
+    { k: 'chg', t: '화면 전체가 <b>시험지</b> 모습으로 바뀌었어요. 흰 종이에 검은 글씨, 얇은 줄만 남기고 그림자와 색 번짐을 걷어 냈습니다. 어두운 화면도 같은 모습이에요' },
+    { k: 'new', t: '채점이 <b>빨간 펜</b>으로 표시돼요. 정답 번호에는 동그라미, 내가 고른 오답에는 빗금이 그어지고 옆에 정답 · 내 답이라고 적힙니다' },
+    { k: 'new', t: '문제풀기 첫 자격증은 <b>회차가 바로 펼쳐져</b> 있어요. 최근에 푼 회차부터 네 칸까지 보이고, 누르면 그 회차가 열립니다' },
+    { k: 'new', t: '테마 색상에 <b>먹색</b>이 생겼고 기본값이 됐어요. 전에 고른 색도 이번 한 번은 먹색으로 바뀌니, 설정에서 다시 고르면 됩니다' },
+    { k: 'chg', t: '별표 · 체크 · 숨기기 · 수정 단추가 <b>문제 아래</b>로 내려갔어요. 계산기도 같은 줄에 있어서 이제 다음 단추를 가리지 않습니다' },
+    { k: 'chg', t: '암기도는 색 대신 <b>진하기</b>로 보여 줘요. 진할수록 잘 외운 회차예요' },
+    { k: 'fix', t: '어두운 화면에서 문제 수정 창이 하얗게 떠 글씨가 안 보이던 것을 고쳤어요' },
+  ] },
   { v: '270102-0102', at: '2027-01-02', items: [
     { k: 'fix', t: '연습 쓰기 칸에서 <b>전부 지워도 화면이 위로 튀지 않습니다</b>. 보던 자리 그대로 남아서 바로 이어서 쓸 수 있어요' },
     { k: 'chg', t: '전부 지울 때 <b>쓰기 시작한 줄은 남습니다</b>. 커서가 그 줄에 그대로 있어서 같은 자리에서 다시 연습하기 좋습니다. 그 빈 줄까지 없애려면 <b>한 번 더 지우면</b> 됩니다' },
@@ -26295,7 +26730,7 @@ function closePatchNotes() {
 // ── 앱 버전 ──
 // 폰이 옛 파일을 캐시해 두고 있는지 바로 확인할 수 있도록 화면에 표시한다.
 // (설정 맨 아래 · 개발자 도구 콘솔에도 찍힘)
-const APP_VERSION = '270102-0102';
+const APP_VERSION = '270102-0204';
 console.log('%c양진웅 Note 버전 ' + APP_VERSION, 'font-weight:bold');
 
 // PWA 서비스워커 등록
