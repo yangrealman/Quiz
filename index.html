@@ -24104,7 +24104,46 @@ function peWriteSpot(ta, ev) {
   peDraftInput(ta);
 }
 
+// [추가] Ctrl+A 로 전부 지우면 화면이 위로 튀었다.
+// 글이 하나도 없으면 커서가 있을 자리가 맨 앞 하나뿐이고, 그러면 브라우저가 커서를
+// 보여 주려고 칸의 맨 윗줄까지 화면을 끌어올린다. 쓰기 칸이 답 칸만큼 길어서(1700px 쯤)
+// 그 끌어올림이 컸다 — 읽기에서 159px, 풀기에서는 아예 맨 위까지.
+// 썼다 지웠다를 반복하며 외우는 칸이라, 지울 때마다 자리를 잃으면 안 된다.
+//  · 보던 자리(페이지 스크롤)를 그대로 돌려 놓는다
+//  · 쓰기 시작한 줄(앞쪽 빈 줄)은 남겨 둔다 → 커서도 그 줄에 그대로 머문다
+// 빈 줄까지 없애고 싶으면 한 번 더 지우면 된다 (빈 줄만 남은 상태에서는 그냥 지워진다).
+let _peClr = null;
+
+// 앞쪽의 빈 줄이 몇 개인가 (= 몇 번째 줄부터 쓰고 있었나)
+function _peLeadBlank(v) {
+  const L = String(v || '').split('\n');
+  let n = 0;
+  while (n < L.length - 1 && !L[n].trim()) n++;
+  return n;
+}
+
+// 글이 바뀌기 직전의 자리를 기억해 둔다
+function peWriteBefore(ta) {
+  if (!ta) return;
+  _peClr = { el: ta, y: window.scrollY, x: window.scrollX,
+             top: ta.scrollTop, pad: _peLeadBlank(ta.value), had: !!ta.value.trim() };
+}
+
+function _peKeepSpot(ta) {
+  const c = _peClr; _peClr = null;
+  if (!c || c.el !== ta) return;
+  if (!c.had) return;                 // 원래 빈 칸이었으면 지켜 줄 자리도 없다
+  if (ta.value.trim()) return;        // 통째로 지운 게 아니면 그대로 둔다
+  if (c.pad > 0) {
+    ta.value = '\n'.repeat(c.pad);
+    ta.selectionStart = ta.selectionEnd = ta.value.length;
+  }
+  ta.scrollTop = c.top;
+  window.scrollTo(c.x, c.y);          // 그림이 그려지기 전에 돌려놔야 깜빡이지 않는다
+}
+
 function peDraftInput(ta) {
+  _peKeepSpot(ta);
   const id = peView.id;
   if (!id) return;
   _setCache(peDraftKey(id), ta.value);      // 이 기기에는 곧바로 (글을 잃지 않게)
@@ -24541,7 +24580,7 @@ function renderPeView() {
              <svg class="ic" viewBox="0 0 24 24"><use href="#ic-pencil"/></svg>답 쓰기
              <span class="pe-card-acts">${fsBtns}</span>
            </div>
-           <textarea class="pe-write" id="pe-write" oninput="peDraftInput(this)" spellcheck="false" autocorrect="off" autocapitalize="off"
+           <textarea class="pe-write" id="pe-write" oninput="peDraftInput(this)" onbeforeinput="peWriteBefore(this)" spellcheck="false" autocorrect="off" autocapitalize="off"
                      placeholder="여기에 답을 써 보세요 · 다 쓰면 Tab 을 누르면 정답이 뜹니다"></textarea>
            <button class="btn btn-primary pe-show" onclick="openPeAns()">정답 보기 <span class="pe-key">Tab</span></button>
          </div>
@@ -24579,7 +24618,7 @@ function renderPeView() {
                <svg class="ic" viewBox="0 0 24 24"><use href="#ic-pencil"/></svg>쓰기
                <span class="pe-card-acts"><span class="pe-pad-note">풀기의 답 칸과 같은 곳</span></span>
              </div>
-             <textarea class="pe-write pe-pad-in" id="pe-pad-in" oninput="peDraftInput(this)"
+             <textarea class="pe-write pe-pad-in" id="pe-pad-in" oninput="peDraftInput(this)" onbeforeinput="peWriteBefore(this)"
                        onmousedown="peWriteSpot(this, event)" spellcheck="false" autocorrect="off" autocapitalize="off"
                        placeholder="아무 줄이나 눌러서 거기서부터 쓰세요"></textarea>
            </div>
@@ -25495,6 +25534,10 @@ applyRenderFlags();
 //   k: 'new'(새 기능) · 'fix'(고침) · 'chg'(바뀜)
 // ══════════════════════════════════════════════════════════════════════
 const PATCH_NOTES = [
+  { v: '270102-0102', at: '2027-01-02', items: [
+    { k: 'fix', t: '연습 쓰기 칸에서 <b>전부 지워도 화면이 위로 튀지 않습니다</b>. 보던 자리 그대로 남아서 바로 이어서 쓸 수 있어요' },
+    { k: 'chg', t: '전부 지울 때 <b>쓰기 시작한 줄은 남습니다</b>. 커서가 그 줄에 그대로 있어서 같은 자리에서 다시 연습하기 좋습니다. 그 빈 줄까지 없애려면 <b>한 번 더 지우면</b> 됩니다' },
+  ]},
   { v: '261226-0721', at: '2026-12-26', items: [
     { k: 'chg', t: '머리줄의 <b>기술사 / 문제풀이 뱃지를 뺐습니다</b>. 모드는 <b>왼쪽 위 이름을 눌러</b> 고릅니다' },
     { k: 'fix', t: '그 덕에 머리줄이 53px 가벼워져서, <b>폴더블 커버 화면(280px)에서도</b> 옆으로 밀리지 않습니다' },
@@ -26252,7 +26295,7 @@ function closePatchNotes() {
 // ── 앱 버전 ──
 // 폰이 옛 파일을 캐시해 두고 있는지 바로 확인할 수 있도록 화면에 표시한다.
 // (설정 맨 아래 · 개발자 도구 콘솔에도 찍힘)
-const APP_VERSION = '261226-0721';
+const APP_VERSION = '270102-0102';
 console.log('%c양진웅 Note 버전 ' + APP_VERSION, 'font-weight:bold');
 
 // PWA 서비스워커 등록
